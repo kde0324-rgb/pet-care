@@ -814,7 +814,7 @@
                                 <strong style="font-size:12px; color:var(--text);">📹 실시간 펫캠</strong>
                                 <span id="petCamBadge" class="badge ok">실행 중</span>
                             </div>
-                            <video id="localCamVideo" autoplay muted playsinline style="width:100%; border-radius:12px; background:#222; max-height:240px; object-fit:cover;"></video>
+                            <video id="localCamVideo" autoplay muted playsinline webkit-playsinline style="width:100%; border-radius:12px; background:#222; max-height:240px; object-fit:cover;"></video>
                             <div id="camShareCodeBox" style="margin-top:8px; padding:8px; background:#FFFFFF; border:1px dashed #2BA6B8; border-radius:10px; display:none;">
                                 <span style="font-size:11px; color:var(--muted);">외출 폰 [사운드 → 말하기]에 아래 코드 입력</span><br>
                                 <strong id="camPeerCode" style="font-size:18px; letter-spacing:2px; color:#2BA6B8;">------</strong>
@@ -967,7 +967,7 @@
                             </div>
                             <button type="button" id="btnStopCaller" class="btn-outline" style="display:none; width:100%; margin-top:8px; padding:8px;">■ 외출폰 연결 종료</button>
                         </div>
-                        <video id="remoteVideo" autoplay muted playsinline style="display:none; width:100%; border-radius:12px; background:#222; margin-top:10px; max-height:260px; object-fit:cover;"></video>
+                        <video id="remoteVideo" autoplay muted playsinline webkit-playsinline style="display:none; width:100%; border-radius:12px; background:#222; margin-top:10px; max-height:260px; object-fit:cover;"></video>
                         <div id="remoteVideoHint" style="display:none; font-size:11px; color:#267B4E; font-weight:700; text-align:center; margin-top:4px;">📹 홈캠 실시간 영상 수신 중</div>
                         <audio id="remoteAudio" autoplay playsinline style="display:none;"></audio>
                     </div>
@@ -1942,171 +1942,7 @@
                 }
             }
 
-            function stopIntercom() {
-                clearIntercomTimeout();
-                if (currentCall) {
-                    try { currentCall.close(); } catch (e) {}
-                    currentCall = null;
-                }
-                if (dataConn) {
-                    try { dataConn.close(); } catch (e) {}
-                    dataConn = null;
-                }
-                if (intercomStream) {
-                    var tracks = intercomStream.getTracks();
-                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
-                    intercomStream = null;
-                }
-                if (peer) {
-                    try { peer.destroy(); } catch (e) {}
-                    peer = null;
-                }
-                receiverCodeBox.style.display = 'none';
-                if (camShareCodeBox) camShareCodeBox.style.display = 'none';
-                intercomBadge.className = 'badge';
-                intercomBadge.innerHTML = '대기 중';
-                btnCallReceiver.innerHTML = '📱 말하기';
-                btnCallReceiver.disabled = false;
-                btnStartReceiver.disabled = false;
-            }
-
-            function startReceiverMode() {
-                if (typeof window.Peer === 'undefined') {
-                    showNotice('실시간 연결 라이브러리(PeerJS)를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
-                    return;
-                }
-                stopIntercom();
-                var code = 'PET' + Math.floor(100 + Math.random() * 900);
-                intercomBadge.className = 'badge warn';
-                intercomBadge.innerHTML = '코드 발급 중...';
-                try {
-                    peer = new Peer(code, PEER_CONFIG);
-                } catch (e) {
-                    showNotice('실시간 수신 모드를 시작할 수 없습니다.');
-                    return;
-                }
-                intercomTimeout = setTimeout(function () {
-                    if (intercomBadge.innerHTML === '코드 발급 중...') {
-                        showNotice('서버 응답이 늦어지고 있습니다. 인터넷 연결을 확인하고 다시 눌러주세요.');
-                        stopIntercom();
-                    }
-                }, 10000);
-                peer.on('open', function (id) {
-                    clearIntercomTimeout();
-                    myPeerCode.innerHTML = id;
-                    receiverCodeBox.style.display = 'block';
-                    if (camPeerCode && camShareCodeBox) {
-                        camPeerCode.innerHTML = id;
-                        camShareCodeBox.style.display = 'block';
-                    }
-                    intercomBadge.className = 'badge ok';
-                    intercomBadge.innerHTML = '수신 대기 중';
-                    btnStartReceiver.disabled = true;
-                    showNotice('집 기기 준비 완료! 외출 폰에 ' + id + ' 코드를 입력하세요.');
-                });
-                peer.on('connection', function (conn) {
-                    bindDataConnection(conn);
-                });
-                peer.on('call', function (call) {
-                    currentCall = call;
-                    // 집 기기 카메라가 켜져 있으면 영상 스트림과 함께 응답
-                    if (camStream) {
-                        call.answer(camStream);
-                    } else {
-                        call.answer();
-                    }
-                    call.on('stream', function (stream) {
-                        remoteAudio.srcObject = stream;
-                        try { remoteAudio.play(); } catch (e) {}
-                        intercomBadge.className = 'badge alert';
-                        intercomBadge.innerHTML = '보호자 목소리 수신 중';
-                        addLog('실시간 목소리', '외출 폰 연결됨', '스피커 출력 중');
-                    });
-                    call.on('close', function () {
-                        intercomBadge.className = 'badge ok';
-                        intercomBadge.innerHTML = '수신 대기 중';
-                    });
-                });
-                peer.on('error', function () {
-                    showNotice('연결 중 오류가 발생했습니다. 다시 시도해 주세요.');
-                    stopIntercom();
-                });
-            }
-
-            function startCallerMode() {
-                var targetId = targetPeerCode.value.replace(/\s+/g, '').toUpperCase();
-                if (!targetId) {
-                    showNotice('집 기기에 표시된 코드를 입력해 주세요. (예: PET123)');
-                    return;
-                }
-                if (typeof window.Peer === 'undefined') {
-                    showNotice('실시간 연결 라이브러리(PeerJS)를 불러오지 못했습니다.');
-                    return;
-                }
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    showNotice('이 브라우저는 실시간 마이크 전송을 지원하지 않습니다.');
-                    return;
-                }
-                stopIntercom();
-                intercomBadge.className = 'badge warn';
-                intercomBadge.innerHTML = '연결 중...';
-                navigator.mediaDevices.getUserMedia({ audio: true })
-                    .then(function (stream) {
-                        intercomStream = stream;
-                        peer = new Peer(PEER_CONFIG);
-                        intercomTimeout = setTimeout(function () {
-                            if (intercomBadge.innerHTML === '연결 중...') {
-                                showNotice('집 기기와 연결 시간이 초과되었습니다. 코드와 와이파이 상태를 확인해 주세요.');
-                                stopIntercom();
-                            }
-                        }, 10000);
-                        peer.on('open', function () {
-                            clearIntercomTimeout();
-                            var conn = peer.connect(targetId);
-                            if (conn) {
-                                bindDataConnection(conn);
-                            }
-                            currentCall = peer.call(targetId, stream);
-                            intercomBadge.className = 'badge alert';
-                            intercomBadge.innerHTML = '실시간 연결 중';
-                            btnCallReceiver.innerHTML = '전송 중...';
-                            btnCallReceiver.disabled = true;
-                            showNotice(targetId + ' 기기로 실시간 목소리를 보내고 있습니다! 🎙️');
-                            if (currentCall) {
-                                currentCall.on('stream', function (remoteStream) {
-                                    // 집 기기에서 펫캠 영상이 넘어오면 화면에 표시
-                                    if (remoteStream && remoteStream.getVideoTracks && remoteStream.getVideoTracks().length > 0) {
-                                        remoteVideo.srcObject = remoteStream;
-                                        remoteVideo.style.display = 'block';
-                                        try { remoteVideo.play(); } catch (e) {}
-                                        intercomBadge.innerHTML = '영상 수신 & 말하기 중';
-                                    }
-                                });
-                                currentCall.on('close', function () {
-                                    remoteVideo.style.display = 'none';
-                                    remoteVideo.srcObject = null;
-                                    stopIntercom();
-                                    showNotice('실시간 연결이 종료되었습니다.');
-                                });
-                            }
-                        });
-                        peer.on('error', function () {
-                            showNotice('집 기기 코드를 찾을 수 없거나 연결에 실패했습니다.');
-                            stopIntercom();
-                        });
-                    })
-                    .catch(function () {
-                        showNotice('마이크 권한을 허용해 주세요.');
-                        stopIntercom();
-                    });
-            }
-
-            if (btnStartReceiver) btnStartReceiver.addEventListener('click', startReceiverMode);
-            if (btnCallReceiver) btnCallReceiver.addEventListener('click', startCallerMode);
-            if (btnStopIntercom) btnStopIntercom.addEventListener('click', function () {
-                stopIntercom();
-                showNotice('실시간 무전기 연결을 종료했습니다.');
-            });
+            // (중복되어 새 영상 연결 로직을 덮어씌우던 예전 함수 제거 완료)
 
             function runSoundSimulation(durationSec, label) {
                 if (simTimer) clearInterval(simTimer);
