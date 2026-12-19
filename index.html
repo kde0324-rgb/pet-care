@@ -759,8 +759,8 @@
 
                         <div class="stat-grid">
                             <div class="stat-box">
-                                <div id="statPeace" class="stat-num green">96점</div>
-                                <div class="stat-label">안심 점수</div>
+                                <div id="statLastTime" class="stat-num green">없음</div>
+                                <div class="stat-label">최근 감지 시각</div>
                             </div>
                             <div class="stat-box">
                                 <div id="statAlerts" class="stat-num sky">0회</div>
@@ -967,6 +967,7 @@
 
             var isMonitoring = false;
             var alertCount = 0;
+            var lastDetectTime = '없음';
             var logs = [];
             var requiredDurationSec = 3;
             var selectedSoundType = 'cat';
@@ -1037,7 +1038,7 @@
             var btnChangePhoto = document.getElementById('btnChangePhoto');
             var petPhotoInput = document.getElementById('petPhotoInput');
             var homeStatusBadge = document.getElementById('homeStatusBadge');
-            var statPeace = document.getElementById('statPeace');
+            var statLastTime = document.getElementById('statLastTime');
             var statAlerts = document.getElementById('statAlerts');
             var statSound = document.getElementById('statSound');
             var btnToggleMonitor = document.getElementById('btnToggleMonitor');
@@ -1454,14 +1455,10 @@
                     selectedProfileId = pets[0].id;
                 }
                 if (selectedProfileId === 'all' && pets.length >= 2) {
-                    var sumPeace = 0;
-                    for (var i = 0; i < pets.length; i++) sumPeace += pets[i].peace;
-                    var avgPeace = Math.round(sumPeace / pets.length);
                     petAvatar.innerHTML = allPhotoData ? '<img src="' + allPhotoData + '" alt="대표 사진">' : '🏡';
                     petNameDisplay.innerHTML = '전체 보기 (' + pets.length + '마리)';
                     petDescDisplay.innerHTML = '추천: 공통 힐링 멜로디로 함께 진정시켜요';
                     btnEditPet.style.display = 'none';
-                    statPeace.innerHTML = avgPeace + '점';
                     statSound.innerHTML = getSoundLabel('melody');
                     selectSoundType('melody');
                 } else {
@@ -1472,13 +1469,13 @@
                             petNameDisplay.innerHTML = pet.name;
                             petDescDisplay.innerHTML = pet.desc;
                             btnEditPet.style.display = 'inline-block';
-                            statPeace.innerHTML = pet.peace + '점';
                             statSound.innerHTML = getSoundLabel(pet.sound);
                             selectSoundType(pet.sound);
                             break;
                         }
                     }
                 }
+                if (statLastTime) statLastTime.innerHTML = lastDetectTime;
                 statAlerts.innerHTML = alertCount + '회';
                 homeStatusBadge.className = 'badge ok';
                 homeStatusBadge.innerHTML = currentDeviceRole === 'away' ? '외출폰 모드' : (isMonitoring ? '모니터링 중' : '평온해요');
@@ -1597,6 +1594,9 @@
                         lastTriggerMs = nowMs;
                         highSoundStartMs = 0;
                         alertCount++;
+                        var nowDate = new Date();
+                        lastDetectTime = ('0' + nowDate.getHours()).slice(-2) + ':' + ('0' + nowDate.getMinutes()).slice(-2);
+                        if (statLastTime) statLastTime.innerHTML = lastDetectTime;
                         statAlerts.innerHTML = alertCount + '회';
                         if (chkAutoUseVoice && chkAutoUseVoice.checked && voiceItems.length > 0) {
                             var picked = pickVoiceItem();
@@ -2192,7 +2192,7 @@
                     }
                 } else {
                     var newId = 'pet_' + new Date().getTime();
-                    pets.push({ id: newId, name: name, species: newPetSpecies, peace: 98, desc: descText, sound: newPetSpecies, photo: '' });
+                    pets.push({ id: newId, name: name, species: newPetSpecies, desc: descText, sound: newPetSpecies, photo: '' });
                     selectedProfileId = newId;
                 }
                 saveState();
@@ -2349,6 +2349,8 @@
             btnClearLog.addEventListener('click', function () {
                 logs = [];
                 alertCount = 0;
+                lastDetectTime = '없음';
+                if (statLastTime) statLastTime.innerHTML = lastDetectTime;
                 statAlerts.innerHTML = '0회';
                 renderLogs();
             });
