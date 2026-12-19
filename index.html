@@ -808,6 +808,19 @@
                             </div>
                         </div>
 
+                        <!-- 실시간 펫캠 (모니터링 시작 시 활성화) -->
+                        <div id="petCamCard" style="display:none; margin-top:12px; background:#FAF4F8; border-radius:16px; padding:10px; text-align:center;">
+                            <div class="row" style="margin-bottom:6px;">
+                                <strong style="font-size:12px; color:var(--text);">📹 실시간 펫캠</strong>
+                                <span id="petCamBadge" class="badge ok">실행 중</span>
+                            </div>
+                            <video id="localCamVideo" autoplay muted playsinline style="width:100%; border-radius:12px; background:#222; max-height:240px; object-fit:cover;"></video>
+                            <div class="row" style="margin-top:8px;">
+                                <button type="button" id="btnSwitchCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-right:6px;">🔄 전/후면 전환</button>
+                                <button type="button" id="btnToggleCam" class="btn-outline" style="-webkit-flex:1; flex:1;">카메라 끄기</button>
+                            </div>
+                        </div>
+
                         <!-- 안심 상태 요약 (현재 상태 / 감지 횟수 / 추천 사운드) -->
                         <div class="stat-grid">
                             <div class="stat-box">
@@ -944,6 +957,7 @@
                             <input type="text" id="targetPeerCode" class="modal-input" placeholder="집 기기 코드 입력 (예: PET123)" style="margin:0 6px 0 0; padding:8px 10px; font-size:12px; -webkit-flex:1; flex:1;">
                             <button type="button" id="btnCallReceiver" class="btn-sub" style="padding:8px 12px; font-size:12px;">📱 말하기</button>
                         </div>
+                        <video id="remoteVideo" autoplay playsinline style="display:none; width:100%; border-radius:12px; background:#222; margin-top:8px; max-height:220px; object-fit:cover;"></video>
                         <audio id="remoteAudio" autoplay playsinline style="display:none;"></audio>
                     </div>
                 </div>
@@ -1068,6 +1082,13 @@
             var targetPeerCode = document.getElementById('targetPeerCode');
             var btnCallReceiver = document.getElementById('btnCallReceiver');
             var remoteAudio = document.getElementById('remoteAudio');
+            var remoteVideo = document.getElementById('remoteVideo');
+
+            var petCamCard = document.getElementById('petCamCard');
+            var petCamBadge = document.getElementById('petCamBadge');
+            var localCamVideo = document.getElementById('localCamVideo');
+            var btnSwitchCam = document.getElementById('btnSwitchCam');
+            var btnToggleCam = document.getElementById('btnToggleCam');
 
             var logList = document.getElementById('logList');
             var btnClearLog = document.getElementById('btnClearLog');
@@ -1127,6 +1148,10 @@
             var peer = null;
             var currentCall = null;
             var intercomStream = null;
+            var intercomTimeout = null;
+            var camStream = null;
+            var currentFacingMode = 'environment'; // 기본 후면 카메라
+            var isCamActive = false;
 
             // 안내 메시지 배너 표시
             function showNotice(msg) {
@@ -1686,7 +1711,25 @@
             }
 
             // 실시간 목소리 전달 (PeerJS 기반 WebRTC 무전기)
+            var PEER_CONFIG = {
+                config: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        { urls: 'stun:stun2.l.google.com:19302' }
+                    ]
+                }
+            };
+
+            function clearIntercomTimeout() {
+                if (intercomTimeout) {
+                    clearTimeout(intercomTimeout);
+                    intercomTimeout = null;
+                }
+            }
+
             function stopIntercom() {
+                clearIntercomTimeout();
                 if (currentCall) {
                     try { currentCall.close(); } catch (e) {}
                     currentCall = null;
@@ -1718,12 +1761,19 @@
                 intercomBadge.className = 'badge warn';
                 intercomBadge.innerHTML = '코드 발급 중...';
                 try {
-                    peer = new Peer(code);
+                    peer = new Peer(code, PEER_CONFIG);
                 } catch (e) {
                     showNotice('실시간 수신 모드를 시작할 수 없습니다.');
                     return;
                 }
+                intercomTimeout = setTimeout(function () {
+                    if (intercomBadge.innerHTML === '코드 발급 중...') {
+                        showNotice('서버 응답이 늦어지고 있습니다. 인터넷 연결을 확인하고 다시 눌러주세요.');
+                        stopIntercom();
+                    }
+                }, 10000);
                 peer.on('open', function (id) {
+                    clearIntercomTimeout();
                     myPeerCode.innerHTML = id;
                     receiverCodeBox.style.display = 'block';
                     intercomBadge.className = 'badge ok';
@@ -1733,7 +1783,12 @@
                 });
                 peer.on('call', function (call) {
                     currentCall = call;
-                    call.answer();
+                    // 집 기기 카메라가 켜져 있으면 영상 스트림과 함께 응답
+                    if (camStream) {
+                        call.answer(camStream);
+                    } else {
+                        call.answer();
+                    }
                     call.on('stream', function (stream) {
                         remoteAudio.srcObject = stream;
                         try { remoteAudio.play(); } catch (e) {}
@@ -1772,16 +1827,34 @@
                 navigator.mediaDevices.getUserMedia({ audio: true })
                     .then(function (stream) {
                         intercomStream = stream;
-                        peer = new Peer();
+                        peer = new Peer(PEER_CONFIG);
+                        intercomTimeout = setTimeout(function () {
+                            if (intercomBadge.innerHTML === '연결 중...') {
+                                showNotice('집 기기와 연결 시간이 초과되었습니다. 코드와 와이파이 상태를 확인해 주세요.');
+                                stopIntercom();
+                            }
+                        }, 10000);
                         peer.on('open', function () {
+                            clearIntercomTimeout();
                             currentCall = peer.call(targetId, stream);
                             intercomBadge.className = 'badge alert';
-                            intercomBadge.innerHTML = '실시간 말하기 중';
+                            intercomBadge.innerHTML = '실시간 연결 중';
                             btnCallReceiver.innerHTML = '전송 중...';
                             btnCallReceiver.disabled = true;
                             showNotice(targetId + ' 기기로 실시간 목소리를 보내고 있습니다! 🎙️');
                             if (currentCall) {
+                                currentCall.on('stream', function (remoteStream) {
+                                    // 집 기기에서 펫캠 영상이 넘어오면 화면에 표시
+                                    if (remoteStream && remoteStream.getVideoTracks && remoteStream.getVideoTracks().length > 0) {
+                                        remoteVideo.srcObject = remoteStream;
+                                        remoteVideo.style.display = 'block';
+                                        try { remoteVideo.play(); } catch (e) {}
+                                        intercomBadge.innerHTML = '영상 수신 & 말하기 중';
+                                    }
+                                });
                                 currentCall.on('close', function () {
+                                    remoteVideo.style.display = 'none';
+                                    remoteVideo.srcObject = null;
                                     stopIntercom();
                                     showNotice('실시간 연결이 종료되었습니다.');
                                 });
@@ -1898,28 +1971,57 @@
 
             btnConfirmDelete.addEventListener('click', function () {
                 if (!editingPetId) return;
-                var deletedName = '';
-                var nextPets = [];
                 for (var i = 0; i < pets.length; i++) {
                     if (pets[i].id === editingPetId) {
-                        deletedName = pets[i].name;
-                    } else {
-                        nextPets.push(pets[i]);
+                        pets.splice(i, 1);
+                        break;
                     }
                 }
-                pets = nextPets;
-                if (pets.length === 0) {
-                    selectedProfileId = null;
-                } else if (pets.length === 1) {
-                    selectedProfileId = pets[0].id;
-                } else {
-                    selectedProfileId = 'all';
-                }
+                selectedProfileId = pets.length >= 2 ? 'all' : (pets.length === 1 ? pets[0].id : null);
                 saveState();
+                deleteConfirmBox.style.display = 'none';
                 addModal.style.display = 'none';
                 renderProfiles();
-                showNotice(deletedName + ' 프로필을 삭제했습니다.');
+                showNotice('반려동물 프로필이 삭제되었습니다.');
             });
+
+            function startMic() {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showNotice('이 브라우저는 실시간 마이크 감지를 지원하지 않습니다.');
+                    return;
+                }
+                stopMic();
+                var ctx = ensureAudioCtx();
+                if (!ctx) {
+                    showNotice('오디오 분석기를 시작할 수 없습니다.');
+                    return;
+                }
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(function (stream) {
+                        micStream = stream;
+                        var source = ctx.createMediaStreamSource(stream);
+                        micAnalyser = ctx.createAnalyser();
+                        micAnalyser.fftSize = 256;
+                        source.connect(micAnalyser);
+                        micData = new Uint8Array(micAnalyser.frequencyBinCount);
+                        micTimer = setInterval(function () {
+                            if (!micAnalyser || !micData) return;
+                            micAnalyser.getByteTimeDomainData(micData);
+                            var sum = 0;
+                            for (var i = 0; i < micData.length; i++) {
+                                var v = (micData[i] - 128) / 128;
+                                sum += v * v;
+                            }
+                            var rms = Math.sqrt(sum / micData.length);
+                            var level = Math.min(100, Math.round(rms * 250));
+                            processSoundLevel(level, '실시간 마이크');
+                        }, 150);
+                        showNotice('실시간 소리 감지 및 펫캠 모니터링을 시작했습니다! 📡');
+                    })
+                    .catch(function () {
+                        showNotice('소리 감지를 위해 마이크 권한을 허용해 주세요.');
+                    });
+            }
 
             function stopMic() {
                 if (micTimer) { clearInterval(micTimer); micTimer = null; }
@@ -1932,6 +2034,76 @@
                 soundFill.style.width = '0%';
                 holdBarFill.style.width = '0%';
                 soundLevelText.innerHTML = '0 / 100';
+            }
+
+            // 실시간 펫캠 (카메라) 시작 / 정지 / 전환
+            function startPetCam() {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showNotice('이 브라우저는 카메라 기능을 지원하지 않습니다.');
+                    return;
+                }
+                stopPetCam();
+                petCamCard.style.display = 'block';
+                petCamBadge.className = 'badge warn';
+                petCamBadge.innerHTML = '카메라 켜는 중...';
+                navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: currentFacingMode },
+                    audio: false
+                })
+                    .then(function (stream) {
+                        camStream = stream;
+                        localCamVideo.srcObject = stream;
+                        try { localCamVideo.play(); } catch (e) {}
+                        isCamActive = true;
+                        petCamBadge.className = 'badge ok';
+                        petCamBadge.innerHTML = '펫캠 실행 중';
+                        btnToggleCam.innerHTML = '카메라 끄기';
+                    })
+                    .catch(function () {
+                        petCamBadge.className = 'badge alert';
+                        petCamBadge.innerHTML = '권한 필요';
+                        btnToggleCam.innerHTML = '카메라 켜기';
+                        isCamActive = false;
+                        showNotice('펫캠을 사용하려면 카메라 권한을 허용해 주세요.');
+                    });
+            }
+
+            function stopPetCam() {
+                if (camStream) {
+                    var tracks = camStream.getTracks();
+                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                    camStream = null;
+                }
+                if (localCamVideo) {
+                    localCamVideo.srcObject = null;
+                }
+                isCamActive = false;
+                if (petCamBadge) {
+                    petCamBadge.className = 'badge';
+                    petCamBadge.innerHTML = '꺼짐';
+                }
+                if (btnToggleCam) {
+                    btnToggleCam.innerHTML = '카메라 켜기';
+                }
+            }
+
+            if (btnSwitchCam) {
+                btnSwitchCam.addEventListener('click', function () {
+                    currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+                    if (isCamActive) {
+                        startPetCam();
+                    }
+                });
+            }
+
+            if (btnToggleCam) {
+                btnToggleCam.addEventListener('click', function () {
+                    if (isCamActive) {
+                        stopPetCam();
+                    } else {
+                        startPetCam();
+                    }
+                });
             }
 
             // Wake Lock (화면 꺼짐 방지) 토글
@@ -2015,6 +2187,7 @@
                     btnToggleMonitor.className = 'btn-main running';
                     homeStatusBadge.className = 'badge ok';
                     homeStatusBadge.innerHTML = '모니터링 중';
+                    startPetCam();
                     startMic();
                 } else {
                     isMonitoring = false;
@@ -2022,6 +2195,8 @@
                     btnToggleMonitor.className = 'btn-main';
                     homeStatusBadge.className = 'badge ok';
                     homeStatusBadge.innerHTML = '평온해요';
+                    stopPetCam();
+                    petCamCard.style.display = 'none';
                     stopMic();
                 }
             });
