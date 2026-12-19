@@ -718,9 +718,7 @@
             color: var(--text);
         }
 
-        /* =========================================================
-         * 태블릿 / 아이패드 가로 모드 / PC (768px 이상 2단 대시보드)
-         * ========================================================= */
+        /* 태블릿 / 아이패드 가로 모드 / PC (768px 이상 2단 대시보드) */
         @media (min-width: 768px) {
             body {
                 padding: 20px;
@@ -744,7 +742,6 @@
                 padding: 0 10px;
             }
 
-            /* 태블릿에서는 탭 전환 없이 모든 패널을 한눈에 표시 */
             .panel-home, .panel-monitor, .panel-sound {
                 display: block !important;
             }
@@ -825,7 +822,7 @@
                             </div>
                         </div>
 
-                        <!-- 안심 상태 요약 (현재 상태 / 감지 횟수 / 추천 사운드) -->
+                        <!-- 안심 상태 요약 -->
                         <div class="stat-grid">
                             <div class="stat-box">
                                 <div id="statPeace" class="stat-num green">96점</div>
@@ -1027,9 +1024,6 @@
     </nav>
 
     <script>
-        /*
-         * 아이폰 6(iOS 12 Safari) 호환을 위해 ES5 표준 문법으로 작성
-         */
         (function () {
             // DOM 요소 참조
             var appEl = document.getElementById('app');
@@ -1100,9 +1094,106 @@
             var remoteAudio = document.getElementById('remoteAudio');
             var remoteVideo = document.getElementById('remoteVideo');
             var remoteVideoHint = document.getElementById('remoteVideoHint');
+
+            // 펫캠 & 로그 & 모달 & 탭 DOM 요소 참조
+            var petCamCard = document.getElementById('petCamCard');
+            var petCamBadge = document.getElementById('petCamBadge');
+            var localCamVideo = document.getElementById('localCamVideo');
+            var camShareCodeBox = document.getElementById('camShareCodeBox');
+            var camPeerCode = document.getElementById('camPeerCode');
+            var btnSwitchCam = document.getElementById('btnSwitchCam');
+            var btnToggleCam = document.getElementById('btnToggleCam');
+
+            var logList = document.getElementById('logList');
+            var btnClearLog = document.getElementById('btnClearLog');
+
+            var addModal = document.getElementById('addModal');
+            var modalTitle = document.getElementById('modalTitle');
+            var modalDesc = document.getElementById('modalDesc');
+            var newPetName = document.getElementById('newPetName');
+            var newPetTypeGroup = document.getElementById('newPetTypeGroup');
+            var btnModalPhoto = document.getElementById('btnModalPhoto');
+            var btnCancelAdd = document.getElementById('btnCancelAdd');
+            var btnConfirmAdd = document.getElementById('btnConfirmAdd');
+            var btnDeletePet = document.getElementById('btnDeletePet');
+            var deleteConfirmBox = document.getElementById('deleteConfirmBox');
+            var btnCancelDelete = document.getElementById('btnCancelDelete');
+            var btnConfirmDelete = document.getElementById('btnConfirmDelete');
+
+            var tabHome = document.getElementById('tabHome');
+            var tabMonitor = document.getElementById('tabMonitor');
+            var tabSound = document.getElementById('tabSound');
+
+            // 전역 상태 변수 선언
+            var STORAGE_KEY = 'multi_pet_care_state_v1';
+            var COOLDOWN_MS = 10000;
+            var pets = [];
+            var allPhotoData = '';
+            var selectedProfileId = null;
+            var editingPetId = null;
+            var newPetSpecies = 'cat';
+
+            var isMonitoring = false;
+            var alertCount = 0;
+            var logs = [];
+            var selectedSoundType = 'cat';
+            var requiredDurationSec = 3;
+            var highSoundStartMs = 0;
+            var lastTriggerMs = 0;
+            var noticeTimer = null;
+
+            var audioCtx = null;
+            var calmingNodes = null;
+            var micStream = null;
+            var micAnalyser = null;
+            var micData = null;
+            var micTimer = null;
+            var simTimer = null;
+            var wakeLockObj = null;
+
+            var voiceItems = [];
+            var lastVoiceIdx = -1;
+            var mediaRecorder = null;
+            var recordStream = null;
+            var recordChunks = [];
+            var recordInterval = null;
+            var recordSeconds = 0;
+
+            var peer = null;
+            var currentCall = null;
+            var dataConn = null;
+            var intercomStream = null;
+            var intercomTimeout = null;
+
+            var camStream = null;
+            var isCamActive = false;
+            var currentFacingMode = 'environment';
+
+            var PEER_CONFIG = {
+                config: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        { urls: 'stun:stun2.l.google.com:19302' }
+                    ]
+                }
+            };
+
+            // 연결된 상대 기기로 반려동물 목록 전송
+            function sendPetsSync() {
+                if (dataConn && dataConn.open) {
+                    try {
+                        dataConn.send({
+                            type: 'SYNC_PETS',
+                            pets: pets,
+                            allPhotoData: allPhotoData
+                        });
+                    } catch (e) {}
+                }
+            }
+
             function setDeviceRoleUI(role) {
                 if (role === 'home') {
-                    // 홈캠용(집 기기) 화면 강조
                     roleBanner.style.display = 'block';
                     roleBanner.style.background = '#E5F6EC';
                     roleBanner.style.color = '#267B4E';
@@ -1113,7 +1204,6 @@
                     remoteVideo.style.display = 'none';
                     remoteVideoHint.style.display = 'none';
                 } else if (role === 'away') {
-                    // 외출폰(원격 보기) 화면 강조
                     roleBanner.style.display = 'block';
                     roleBanner.style.background = '#FFF6D6';
                     roleBanner.style.color = '#7A5C00';
@@ -1124,7 +1214,6 @@
                     btnStopCaller.style.display = 'block';
                     petCamCard.style.display = 'none';
                 } else {
-                    // 대기 상태 (모두 표시)
                     roleBanner.style.display = 'none';
                     intercomGuideText.innerHTML = '집 기기에서 <b>[🏠 홈캠 모드 (수신 대기)]</b>를 켜고, 외출 폰에서 <b>[📱 외출폰 모드 (코드 입력)]</b>로 연결하세요.';
                     receiverPanel.style.display = 'block';
@@ -1132,6 +1221,13 @@
                     btnStopCaller.style.display = 'none';
                     remoteVideo.style.display = 'none';
                     remoteVideoHint.style.display = 'none';
+                }
+            }
+
+            function clearIntercomTimeout() {
+                if (intercomTimeout) {
+                    clearTimeout(intercomTimeout);
+                    intercomTimeout = null;
                 }
             }
 
@@ -1165,6 +1261,34 @@
                 setDeviceRoleUI(null);
             }
 
+            function bindDataConnection(conn) {
+                dataConn = conn;
+                dataConn.on('open', function () {
+                    sendPetsSync();
+                });
+                dataConn.on('data', function (msg) {
+                    if (msg && msg.type === 'SYNC_PETS' && msg.pets) {
+                        pets = msg.pets;
+                        if (typeof msg.allPhotoData === 'string') {
+                            allPhotoData = msg.allPhotoData;
+                        }
+                        if (pets.length === 0) {
+                            selectedProfileId = null;
+                        } else if (pets.length === 1) {
+                            selectedProfileId = pets[0].id;
+                        } else if (!selectedProfileId) {
+                            selectedProfileId = 'all';
+                        }
+                        saveState(true);
+                        renderProfiles();
+                        showNotice('다른 기기와 반려동물 목록이 자동으로 동기화되었어요! 🔄');
+                    }
+                });
+                dataConn.on('close', function () {
+                    dataConn = null;
+                });
+            }
+
             function startReceiverMode() {
                 if (typeof window.Peer === 'undefined') {
                     showNotice('실시간 연결 라이브러리(PeerJS)를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
@@ -1175,7 +1299,6 @@
                 var code = 'PET' + Math.floor(100 + Math.random() * 900);
                 intercomBadge.className = 'badge warn';
                 intercomBadge.innerHTML = '코드 발급 중...';
-                // 홈캠 모드 진입 시 카메라가 꺼져 있으면 자동으로 함께 켬
                 if (!camStream && !isCamActive) {
                     startPetCam();
                 }
@@ -1228,7 +1351,6 @@
                             intercomBadge.innerHTML = '홈캠 대기 중';
                         });
                     }
-                    // 이미 카메라가 켜져 있으면 즉시 응답, 아직 켜는 중이면 카메라 켜고 응답
                     if (camStream) {
                         answerWithCam(camStream);
                     } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -1297,7 +1419,6 @@
                             showNotice('📱 ' + targetId + ' 홈캠에 연결되었습니다!');
                             if (currentCall) {
                                 currentCall.on('stream', function (remoteStream) {
-                                    // 집 기기에서 펫캠 영상이 넘어오면 화면에 표시
                                     if (remoteStream && remoteStream.getVideoTracks && remoteStream.getVideoTracks().length > 0) {
                                         remoteVideo.srcObject = remoteStream;
                                         remoteVideo.style.display = 'block';
@@ -1334,36 +1455,6 @@
                 showNotice('외출폰 연결을 종료했습니다.');
             });
 
-            // 상대 기기에서 받은 반려동물 목록 반영
-            function bindDataConnection(conn) {
-                dataConn = conn;
-                dataConn.on('open', function () {
-                    // 연결 직후 현재 기기의 목록도 공유
-                    sendPetsSync();
-                });
-                dataConn.on('data', function (msg) {
-                    if (msg && msg.type === 'SYNC_PETS' && msg.pets) {
-                        pets = msg.pets;
-                        if (typeof msg.allPhotoData === 'string') {
-                            allPhotoData = msg.allPhotoData;
-                        }
-                        if (pets.length === 0) {
-                            selectedProfileId = null;
-                        } else if (pets.length === 1) {
-                            selectedProfileId = pets[0].id;
-                        } else if (!selectedProfileId) {
-                            selectedProfileId = 'all';
-                        }
-                        saveState(true);
-                        renderProfiles();
-                        showNotice('다른 기기와 반려동물 목록이 자동으로 동기화되었어요! 🔄');
-                    }
-                });
-                dataConn.on('close', function () {
-                    dataConn = null;
-                });
-            }
-
             // 안내 메시지 배너 표시
             function showNotice(msg) {
                 noticeBox.innerHTML = msg;
@@ -1374,7 +1465,7 @@
                 }, 4000);
             }
 
-            // localStorage 불러오기 / 저장 (iOS 12 사파리 안전 처리)
+            // localStorage 불러오기 / 저장
             function loadState() {
                 try {
                     var raw = window.localStorage.getItem(STORAGE_KEY);
@@ -1391,6 +1482,19 @@
                 pets = [];
                 selectedProfileId = null;
             }
+
+            function saveState(skipSync) {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        pets: pets,
+                        allPhotoData: allPhotoData
+                    }));
+                } catch (e) {}
+                if (!skipSync) {
+                    sendPetsSync();
+                }
+            }
+
             // 모달 열기 (추가 / 편집 공용)
             function openPetModal(petToEdit) {
                 deleteConfirmBox.style.display = 'none';
@@ -1420,7 +1524,7 @@
                 addModal.style.display = 'block';
             }
 
-            // 프로필 칩 렌더링 (2마리 이상일 때만 [전체] 표시)
+            // 프로필 칩 렌더링
             function renderProfiles() {
                 var html = '';
                 if (pets.length >= 2) {
@@ -1451,7 +1555,6 @@
                 renderProfiles();
             }
 
-            // 선택된 프로필에 맞게 상태 카드 및 추천 사운드 갱신
             function updateSummaryCard() {
                 if (pets.length === 0) {
                     emptyPetState.style.display = 'block';
@@ -1509,18 +1612,6 @@
                 homeStatusBadge.innerHTML = isMonitoring ? '모니터링 중' : '평온해요';
             }
 
-            function saveState(skipSync) {
-                try {
-                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                        pets: pets,
-                        allPhotoData: allPhotoData
-                    }));
-                } catch (e) {}
-                if (!skipSync) {
-                    sendPetsSync();
-                }
-            }
-
             // 모바일 하단 탭 전환
             function switchTab(tab) {
                 appEl.className = 'app tab-' + tab;
@@ -1529,7 +1620,6 @@
                 tabSound.className = tab === 'sound' ? 'tab-btn active' : 'tab-btn';
             }
 
-            // 사운드 타입 코드를 한글 이름으로 변환
             function getSoundLabel(type) {
                 if (type === 'cat') return '골골송';
                 if (type === 'dog') return '백색소음';
@@ -1545,7 +1635,6 @@
                 }
             }
 
-            // AudioContext 준비
             function ensureAudioCtx() {
                 try {
                     var AC = window.AudioContext || window.webkitAudioContext;
@@ -1558,7 +1647,6 @@
                 }
             }
 
-            // 내장 진정 사운드 재생 / 정지
             function stopCalmingSound() {
                 if (calmingNodes) {
                     for (var i = 0; i < calmingNodes.length; i++) {
@@ -1585,7 +1673,6 @@
 
                 var nodes = [];
                 if (selectedSoundType === 'cat') {
-                    // 고양이 골골송: 26Hz 기본음 + 스마트폰 스피커에서도 잘 들리는 52Hz·78Hz 배음 + 숨소리 리듬
                     var purrGain = ctx.createGain();
                     purrGain.gain.setValueAtTime(0.28, now);
                     purrGain.connect(master);
@@ -1609,7 +1696,6 @@
                         nodes.push(po);
                     }
 
-                    // 들숨·날숨 같은 부드러운 펄스 (약 1.8초 주기)
                     var breathLfo = ctx.createOscillator();
                     var breathDepth = ctx.createGain();
                     breathLfo.type = 'sine';
@@ -1622,7 +1708,6 @@
 
                     soundPlayingBadge.innerHTML = '골골송 재생 중';
                 } else if (selectedSoundType === 'dog') {
-                    // 강아지 백색소음: 귀가 편안한 핑크노이즈 + 충분한 볼륨과 적당한 필터(1200Hz)
                     var bufSize = ctx.sampleRate * 2;
                     var buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
                     var data = buf.getChannelData(0);
@@ -1673,7 +1758,6 @@
                 }
             }
 
-            // 감지 로그 추가
             function addLog(label, detail, actionText) {
                 var d = new Date();
                 var timeStr = ('0' + d.getHours()).slice(-2) + ':' +
@@ -1699,7 +1783,6 @@
                 logList.innerHTML = html;
             }
 
-            // 지속 시간 필터링 처리 공통 함수
             function processSoundLevel(level, sourceLabel) {
                 var thresh = parseInt(soundThreshold.value, 10);
                 soundLevelText.innerHTML = level + ' / 100';
@@ -1748,7 +1831,6 @@
                 }
             }
 
-            // 등록된 보호자 목소리 중 1개 선택 (랜덤/교대 또는 첫 번째)
             function pickVoiceItem() {
                 if (voiceItems.length === 0) return null;
                 if (voiceItems.length === 1) {
@@ -1767,7 +1849,6 @@
                 return voiceItems[lastVoiceIdx];
             }
 
-            // 보호자 목소리 목록 렌더링
             function renderVoiceList() {
                 voiceBadge.innerHTML = voiceItems.length + '개 등록됨';
                 voiceBadge.className = voiceItems.length > 0 ? 'badge ok' : 'badge';
@@ -1835,7 +1916,6 @@
                 showNotice('보호자 목소리 ' + files.length + '개가 추가되었습니다! (총 ' + voiceItems.length + '개)');
             });
 
-            // 웹에서 직접 목소리 녹음 (MediaRecorder 지원 브라우저)
             function formatRecordTime(sec) {
                 var m = Math.floor(sec / 60);
                 var s = sec % 60;
@@ -1923,26 +2003,6 @@
             if (btnRecordVoice) {
                 btnRecordVoice.addEventListener('click', toggleVoiceRecording);
             }
-
-            // 실시간 목소리 전달 (PeerJS 기반 WebRTC 무전기)
-            var PEER_CONFIG = {
-                config: {
-                    iceServers: [
-                        { urls: 'stun:stun.l.google.com:19302' },
-                        { urls: 'stun:stun1.l.google.com:19302' },
-                        { urls: 'stun:stun2.l.google.com:19302' }
-                    ]
-                }
-            };
-
-            function clearIntercomTimeout() {
-                if (intercomTimeout) {
-                    clearTimeout(intercomTimeout);
-                    intercomTimeout = null;
-                }
-            }
-
-            // (중복되어 새 영상 연결 로직을 덮어씌우던 예전 함수 제거 완료)
 
             function runSoundSimulation(durationSec, label) {
                 if (simTimer) clearInterval(simTimer);
@@ -2172,7 +2232,6 @@
                 });
             }
 
-            // Wake Lock (화면 꺼짐 방지) 토글
             function toggleWakeLock() {
                 if (navigator.wakeLock && navigator.wakeLock.request) {
                     if (wakeLockObj) {
@@ -2198,7 +2257,6 @@
                 }
             }
 
-            // 퀵 메뉴 이동 Helper
             function goToSection(tab, targetEl) {
                 switchTab(tab);
                 setTimeout(function () {
@@ -2208,7 +2266,6 @@
                 }, 60);
             }
 
-            // 이벤트 바인딩
             tabHome.addEventListener('click', function () { switchTab('home'); });
             tabMonitor.addEventListener('click', function () { switchTab('monitor'); });
             tabSound.addEventListener('click', function () { switchTab('sound'); });
@@ -2217,7 +2274,6 @@
             quickSound.addEventListener('click', function () { goToSection('sound', soundCard); });
             quickLog.addEventListener('click', function () { goToSection('monitor', logCard); });
 
-            // 갤러리에서 반려동물 사진 불러오기
             petAvatar.addEventListener('click', function () { petPhotoInput.click(); });
             btnChangePhoto.addEventListener('click', function () { petPhotoInput.click(); });
             petPhotoInput.addEventListener('change', function (e) {
@@ -2255,13 +2311,12 @@
                     homeStatusBadge.innerHTML = '모니터링 중';
                     startPetCam();
                     startMic();
-                    // 펫캠 시작 시 자동으로 외출 폰 연결 코드도 발급
                     if (!peer) {
                         startReceiverMode();
                     }
                 } else {
                     isMonitoring = false;
-                    btnToggleMonitor.innerHTML = '모니터링 정지하기' === btnToggleMonitor.innerHTML ? '모니터링 시작하기' : '모니터링 시작하기';
+                    btnToggleMonitor.innerHTML = '모니터링 시작하기';
                     btnToggleMonitor.className = 'btn-main';
                     homeStatusBadge.className = 'badge ok';
                     homeStatusBadge.innerHTML = '평온해요';
@@ -2276,7 +2331,6 @@
                 soundThreshLine.style.left = soundThreshold.value + '%';
             });
 
-            // 지속 시간 필터 버튼
             var durBtns = durationGroup.getElementsByTagName('button');
             for (var i = 0; i < durBtns.length; i++) {
                 durBtns[i].addEventListener('click', function () {
@@ -2287,7 +2341,6 @@
                 });
             }
 
-            // 사운드 종류 선택 버튼
             var sndBtns = soundTypeGroup.getElementsByTagName('button');
             for (var k = 0; k < sndBtns.length; k++) {
                 sndBtns[k].addEventListener('click', function () {
