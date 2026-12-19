@@ -1259,6 +1259,7 @@
             var camStream = null;
             var isCamActive = false;
             var currentFacingMode = 'environment';
+            var currentDeviceRole = null;
 
             var PEER_CONFIG = {
                 config: {
@@ -1371,6 +1372,7 @@
 
             // 역할별 화면 안내
             function setDeviceRoleUI(role) {
+                currentDeviceRole = role;
                 if (role === 'home') {
                     roleBanner.style.display = 'block';
                     roleBanner.style.background = '#E5F6EC';
@@ -1381,6 +1383,7 @@
                     callerPanel.style.display = 'none';
                     remoteVideo.style.display = 'none';
                     remoteVideoHint.style.display = 'none';
+                    btnToggleMonitor.innerHTML = isMonitoring ? '모니터링 정지하기' : '모니터링 시작하기';
                 } else if (role === 'away') {
                     roleBanner.style.display = 'block';
                     roleBanner.style.background = '#FFF6D6';
@@ -1391,6 +1394,7 @@
                     callerPanel.style.display = 'block';
                     btnStopCaller.style.display = 'block';
                     petCamCard.style.display = 'none';
+                    btnToggleMonitor.innerHTML = '📱 외출폰 모드 (아래에서 영상 확인)';
                 } else {
                     roleBanner.style.display = 'none';
                     intercomGuideText.innerHTML = '집폰에서 <b>[🏠 집에 둘게요]</b>를 켜고, 외출폰에서 코드를 입력해 연결하세요.';
@@ -1399,6 +1403,7 @@
                     btnStopCaller.style.display = 'none';
                     remoteVideo.style.display = 'none';
                     remoteVideoHint.style.display = 'none';
+                    btnToggleMonitor.innerHTML = isMonitoring ? '모니터링 정지하기' : '모니터링 시작하기';
                 }
             }
 
@@ -1620,7 +1625,7 @@
                         showNotice('📱 ' + targetId + ' 홈캠에 연결되었습니다!');
                         if (currentCall) {
                             currentCall.on('stream', function (remoteStream) {
-                                if (remoteStream && remoteStream.getVideoTracks && remoteStream.getVideoTracks().length > 0) {
+                                if (remoteStream) {
                                     remoteVideo.srcObject = remoteStream;
                                     remoteVideo.style.display = 'block';
                                     remoteVideoHint.style.display = 'block';
@@ -2513,6 +2518,14 @@
             btnWakeLock.addEventListener('click', toggleWakeLock);
 
             btnToggleMonitor.addEventListener('click', function () {
+                if (currentDeviceRole === 'away') {
+                    showNotice('📱 외출폰 모드에서는 내 카메라를 켜지 않아요. 오른쪽(또는 [사운드] 탭)의 실시간 영상 화면을 확인해 주세요!');
+                    switchTab('sound');
+                    if (soundCard && soundCard.scrollIntoView) {
+                        soundCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                    return;
+                }
                 unlockAudioForAutoPlay();
                 if (!isMonitoring) {
                     isMonitoring = true;
