@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>봄날캠 - 반려동물 안심 케어</title>
+    <title>봄날캠 - 다둥이 반려동물 안심 케어</title>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
         /* 따뜻한 파스텔 디자인 변수 유지 */
@@ -87,62 +87,45 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
         }
 
+        /* 1단계 역할 선택 카드 */
         .role-card {
             background: #FFFFFF;
             border-radius: var(--radius);
             padding: 14px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
         }
 
-        .role-card-title {
-            font-size: 13px;
-            font-weight: 800;
-            margin: 0 0 8px 0;
-            color: var(--text);
-        }
-
-        .role-grid {
+        .role-btn-row {
             display: -webkit-flex;
             display: flex;
             margin: 0 -4px;
         }
 
-        .role-btn {
+        .role-choice-btn {
             -webkit-flex: 1;
             flex: 1;
             margin: 0 4px;
-            border: 1.5px solid #E5D9E1;
-            background: #FAF4F8;
+            border: 2px solid transparent;
             border-radius: 16px;
             padding: 12px 8px;
-            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
             cursor: pointer;
-            color: var(--text);
+            text-align: center;
             font-family: inherit;
         }
 
-        .role-btn:active {
-            background: #FFF6D6;
+        .role-choice-btn.home {
+            background: #E5F6EC;
+            color: #267B4E;
+            border-color: #BFE8D0;
         }
 
-        .role-btn .role-emoji {
-            display: block;
-            font-size: 24px;
-            margin-bottom: 4px;
-        }
-
-        .role-btn .role-name {
-            display: block;
-            font-size: 13px;
-            font-weight: 800;
-        }
-
-        .role-btn .role-sub {
-            display: block;
-            font-size: 10px;
-            color: var(--muted);
-            margin-top: 2px;
+        .role-choice-btn.away {
+            background: #E3F6FA;
+            color: #164E59;
+            border-color: #B4E5EE;
         }
 
         .profile-bar {
@@ -354,20 +337,15 @@
         }
 
         .stat-num {
-            font-size: 16px;
+            font-size: 17px;
             font-weight: 800;
             color: var(--peach);
             margin-bottom: 2px;
             white-space: nowrap;
         }
 
-        .stat-num.green {
-            color: var(--green);
-        }
-
-        .stat-num.sky {
-            color: #2BA6B8;
-        }
+        .stat-num.green { color: var(--green); }
+        .stat-num.sky { color: #2BA6B8; }
 
         .stat-label {
             font-size: 11px;
@@ -396,21 +374,9 @@
             font-family: inherit;
         }
 
-        .quick-card:active {
-            background: #FFF6D6;
-        }
-
-        .quick-icon {
-            display: block;
-            font-size: 22px;
-            margin-bottom: 4px;
-        }
-
-        .quick-label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-        }
+        .quick-card:active { background: #FFF6D6; }
+        .quick-icon { display: block; font-size: 22px; margin-bottom: 4px; }
+        .quick-label { display: block; font-size: 12px; font-weight: 700; }
 
         .btn-main {
             width: 100%;
@@ -538,9 +504,7 @@
             transition: width 0.1s linear;
         }
 
-        .meter-fill.danger {
-            background: var(--peach);
-        }
+        .meter-fill.danger { background: var(--peach); }
 
         .thresh-line {
             position: absolute;
@@ -550,10 +514,7 @@
             background: #C44C1E;
         }
 
-        input[type="range"] {
-            width: 100%;
-            margin: 8px 0 4px 0;
-        }
+        input[type="range"] { width: 100%; margin: 8px 0 4px 0; }
 
         .hold-bar-wrap {
             width: 100%;
@@ -587,11 +548,7 @@
             font-size: 12px;
         }
 
-        .voice-list {
-            list-style: none;
-            padding: 0;
-            margin: 8px 0 0 0;
-        }
+        .voice-list { list-style: none; padding: 0; margin: 8px 0 0 0; }
 
         .voice-item {
             display: -webkit-flex;
@@ -629,21 +586,10 @@
             margin-left: 4px;
         }
 
-        .btn-v-play {
-            background: #E5F6EC;
-            color: #267B4E;
-        }
+        .btn-v-play { background: #E5F6EC; color: #267B4E; }
+        .btn-v-del { background: #FFE9DF; color: #C44C1E; }
 
-        .btn-v-del {
-            background: #FFE9DF;
-            color: #C44C1E;
-        }
-
-        audio {
-            width: 100%;
-            height: 36px;
-            margin-top: 8px;
-        }
+        audio { width: 100%; height: 36px; margin-top: 8px; }
 
         .log-list {
             list-style: none;
@@ -663,17 +609,12 @@
             border-bottom: 1px solid #F2EAEF;
         }
 
-        .log-item:last-child {
-            border-bottom: none;
-        }
+        .log-item:last-child { border-bottom: none; }
 
         .modal-backdrop {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(58, 50, 56, 0.45);
             z-index: 50;
             padding: 20px;
@@ -698,21 +639,10 @@
             margin-bottom: 10px;
         }
 
-        .panel-home, .panel-monitor, .panel-sound {
-            display: none;
-        }
-
-        .app.tab-home .panel-home {
-            display: block;
-        }
-
-        .app.tab-monitor .panel-monitor {
-            display: block;
-        }
-
-        .app.tab-sound .panel-sound {
-            display: block;
-        }
+        .panel-home, .panel-monitor, .panel-sound { display: none; }
+        .app.tab-home .panel-home { display: block; }
+        .app.tab-monitor .panel-monitor { display: block; }
+        .app.tab-sound .panel-sound { display: block; }
 
         .tabbar {
             position: fixed;
@@ -747,52 +677,17 @@
             text-align: center;
         }
 
-        .tab-btn .tab-icon {
-            display: block;
-            font-size: 18px;
-            margin-bottom: 2px;
-        }
-
-        .tab-btn.active {
-            background: var(--bg);
-            color: var(--text);
-        }
+        .tab-btn .tab-icon { display: block; font-size: 18px; margin-bottom: 2px; }
+        .tab-btn.active { background: var(--bg); color: var(--text); }
 
         @media (min-width: 768px) {
-            body {
-                padding: 20px;
-            }
-
-            .app {
-                max-width: 1020px;
-                padding: 22px 24px;
-            }
-
-            .dashboard {
-                display: -webkit-flex;
-                display: flex;
-                margin: 0 -10px;
-            }
-
-            .col-left, .col-right {
-                -webkit-flex: 1;
-                flex: 1;
-                width: 50%;
-                padding: 0 10px;
-            }
-
-            .panel-home, .panel-monitor, .panel-sound {
-                display: block !important;
-            }
-
-            .quick-grid.panel-home {
-                display: -webkit-flex !important;
-                display: flex !important;
-            }
-
-            .tabbar {
-                display: none;
-            }
+            body { padding: 20px; }
+            .app { max-width: 1020px; padding: 22px 24px; }
+            .dashboard { display: -webkit-flex; display: flex; margin: 0 -10px; }
+            .col-left, .col-right { -webkit-flex: 1; flex: 1; width: 50%; padding: 0 10px; }
+            .panel-home, .panel-monitor, .panel-sound { display: block !important; }
+            .quick-grid.panel-home { display: -webkit-flex !important; display: flex !important; }
+            .tabbar { display: none; }
         }
     </style>
 </head>
@@ -805,19 +700,12 @@
 
         <div id="noticeBox" class="notice"></div>
 
+        <!-- 1단계: 쉬운 역할 선택 카드 -->
         <div class="role-card">
-            <p class="role-card-title">1단계: 이 폰을 어떻게 쓸까요?</p>
-            <div class="role-grid">
-                <button type="button" id="btnQuickHomeRole" class="role-btn">
-                    <span class="role-emoji">🏠</span>
-                    <span class="role-name">집에 둘게요</span>
-                    <span class="role-sub">카메라 + 코드 발급</span>
-                </button>
-                <button type="button" id="btnQuickAwayRole" class="role-btn">
-                    <span class="role-emoji">📱</span>
-                    <span class="role-name">밖에서 볼게요</span>
-                    <span class="role-sub">캠만 보기 / 말하기</span>
-                </button>
+            <div style="font-size:12px; font-weight:800; margin-bottom:8px; color:var(--text);">1단계: 이 폰의 역할을 골라주세요</div>
+            <div class="role-btn-row">
+                <button type="button" id="btnQuickHomeRole" class="role-choice-btn home">🏠 집에 둘게요<br><span style="font-size:11px; font-weight:600;">(홈캠 · 소리 감지)</span></button>
+                <button type="button" id="btnQuickAwayRole" class="role-choice-btn away">📱 밖에서 볼게요<br><span style="font-size:11px; font-weight:600;">(외출폰 · 원격 보기)</span></button>
             </div>
         </div>
 
@@ -854,7 +742,7 @@
 
                         <div id="petCamCard" style="display:none; margin-top:12px; background:#FAF4F8; border-radius:16px; padding:10px; text-align:center;">
                             <div class="row" style="margin-bottom:6px;">
-                                <strong style="font-size:12px; color:var(--text);">📹 실시간 펫캠</strong>
+                                <strong style="font-size:12px; color:var(--text);">📹 실시간 펫캠 (집폰)</strong>
                                 <span id="petCamBadge" class="badge ok">실행 중</span>
                             </div>
                             <video id="localCamVideo" autoplay muted playsinline webkit-playsinline style="width:100%; border-radius:12px; background:#222; max-height:240px; object-fit:cover;"></video>
@@ -863,16 +751,16 @@
                                 <strong id="camPeerCode" style="font-size:18px; letter-spacing:2px; color:#2BA6B8;">------</strong>
                             </div>
                             <div class="row" style="margin-top:8px;">
-                                <button type="button" id="btnSwitchCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-right:6px;">🔄 전/후면 전환</button>
-                                <button type="button" id="btnToggleCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-right:6px;">카메라 끄기</button>
-                                <button type="button" id="btnToggleMic" class="btn-outline" style="-webkit-flex:1; flex:1;">마이크 켜기</button>
+                                <button type="button" id="btnSwitchCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-right:4px;">🔄 전환</button>
+                                <button type="button" id="btnToggleCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-right:4px;">카메라 끄기</button>
+                                <button type="button" id="btnToggleMic" class="btn-outline" style="-webkit-flex:1; flex:1;">마이크 끄기</button>
                             </div>
                         </div>
 
                         <div class="stat-grid">
                             <div class="stat-box">
-                                <div id="statLastTime" class="stat-num green">없음</div>
-                                <div class="stat-label">최근 감지 시각</div>
+                                <div id="statPeace" class="stat-num green">96점</div>
+                                <div class="stat-label">안심 점수</div>
                             </div>
                             <div class="stat-box">
                                 <div id="statAlerts" class="stat-num sky">0회</div>
@@ -943,6 +831,48 @@
                     </div>
                 </div>
 
+                <!-- 실시간 펫캠 & 무전기 연결 (외출폰에서 영상이 맨 위에 잘 보이도록 배치) -->
+                <div id="intercomCard" class="card panel-sound">
+                    <div class="card-title">
+                        <span>📞 실시간 펫캠 & 무전기 연결</span>
+                        <span id="intercomBadge" class="badge">대기 중</span>
+                    </div>
+                    <div id="roleBanner" style="display:none; margin-bottom:8px; padding:8px 10px; border-radius:10px; font-size:12px; font-weight:800; text-align:center;"></div>
+                    <video id="remoteVideo" autoplay muted playsinline webkit-playsinline style="display:none; width:100%; border-radius:12px; background:#222; margin-bottom:6px; max-height:260px; object-fit:cover;"></video>
+                    <div id="remoteVideoHint" style="display:none; font-size:11px; color:#267B4E; font-weight:700; text-align:center; margin-bottom:8px;">📹 홈캠 실시간 영상 수신 중</div>
+
+                    <p id="intercomGuideText" style="font-size:11px; color:var(--muted); margin:0 0 8px 0;">
+                        맨 위에서 <b>[🏠 집에 둘게요]</b> 또는 <b>[📱 밖에서 볼게요]</b>를 누르면 간편하게 시작할 수 있어요.
+                    </p>
+
+                    <div id="receiverPanel" style="margin-bottom:8px;">
+                        <div class="row">
+                            <button type="button" id="btnStartReceiver" class="btn-sub" style="-webkit-flex:1; flex:1; margin-right:6px;">🏠 집폰 코드 발급</button>
+                            <button type="button" id="btnStopIntercom" class="btn-outline">■ 종료</button>
+                        </div>
+                        <div id="receiverCodeBox" style="display:none; margin-top:8px; padding:10px; background:#FFFFFF; border:2px dashed #2BA6B8; border-radius:12px; text-align:center;">
+                            <span style="font-size:11px; color:var(--muted);">외출 폰에 아래 코드를 입력하세요</span><br>
+                            <strong id="myPeerCode" style="font-size:20px; letter-spacing:2px; color:#2BA6B8;">------</strong>
+                        </div>
+                    </div>
+
+                    <div id="callerPanel" style="margin-top:6px;">
+                        <input type="text" id="targetPeerCode" class="modal-input" placeholder="집폰 코드 입력 (예: PET123)" style="margin:0 0 8px 0; padding:9px 10px; font-size:13px;">
+                        <div class="btn-group" style="margin-top:0;">
+                            <button type="button" id="btnCallCamOnly" class="btn-sub" style="-webkit-flex:1; flex:1; margin:0 3px;">📹 캠만 보기</button>
+                            <button type="button" id="btnCallReceiver" class="btn-sub" style="-webkit-flex:1; flex:1; margin:0 3px; background:var(--peach); color:#3A3238;">🎙️ 말하기 켜기</button>
+                        </div>
+                        <!-- 외출폰 전용 원격 제어 버튼 -->
+                        <div id="callerControlGroup" class="btn-group" style="display:none; margin-top:8px;">
+                            <button type="button" id="btnToggleCallerMic" class="btn-outline" style="-webkit-flex:1; flex:1; margin:0 2px; font-size:11px;">🎙️ 내 마이크 켜기</button>
+                            <button type="button" id="btnToggleCallerCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin:0 2px; font-size:11px;">📹 영상 끄기</button>
+                            <button type="button" id="btnRemoteSwitchCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin:0 2px; font-size:11px;">🔄 전/후면 전환</button>
+                        </div>
+                        <button type="button" id="btnStopCaller" class="btn-outline" style="display:none; width:100%; margin-top:8px; padding:8px;">■ 외출폰 연결 종료</button>
+                    </div>
+                    <audio id="remoteAudio" autoplay playsinline style="display:none;"></audio>
+                </div>
+
                 <div id="soundCard" class="card panel-sound">
                     <div class="card-title">
                         <span>🎵 진정 사운드 & 중재 목소리</span>
@@ -963,10 +893,8 @@
                             <strong>🎙️ 보호자 녹음 목소리 (여러 개 가능)</strong>
                             <span id="voiceBadge" class="badge">0개 등록됨</span>
                         </div>
-                        <p style="font-size:11px; color:var(--muted); margin:4px 0 6px 0;">
-                            외출폰에서 ▶ 버튼을 누르면 연결된 <b>집폰 스피커에서 자동으로 재생</b>돼요!
-                        </p>
-                        <div class="row" style="margin-top:6px;">
+                        <p style="font-size:11px; color:var(--muted); margin:4px 0 6px 0;">외출폰에서 ▶ 버튼을 누르면 집폰 스피커에서 자동으로 재생돼요!</p>
+                        <div class="row">
                             <button type="button" id="btnRecordVoice" class="btn-sub" style="-webkit-flex:1; flex:1; margin-right:6px;">● 직접 녹음하기</button>
                             <span id="recordTimer" class="badge">00:00</span>
                         </div>
@@ -979,45 +907,6 @@
                         <label style="display:block; margin-top:5px; color:var(--muted); font-size:11px; font-weight:600; cursor:pointer;">
                             <input type="checkbox" id="chkRandomVoice" checked> 여러 개일 때 번갈아(랜덤) 재생
                         </label>
-                    </div>
-
-                    <div class="file-box" style="margin-top:12px;">
-                        <div class="row">
-                            <strong>📞 실시간 펫캠 & 무전기 연결</strong>
-                            <span id="intercomBadge" class="badge">대기 중</span>
-                        </div>
-                        <div id="roleBanner" style="display:none; margin-top:8px; padding:8px 10px; border-radius:10px; font-size:12px; font-weight:800; text-align:center;"></div>
-                        <video id="remoteVideo" autoplay muted playsinline webkit-playsinline style="display:none; width:100%; border-radius:12px; background:#222; margin-top:10px; max-height:260px; object-fit:cover;"></video>
-                        <div id="remoteVideoHint" style="display:none; font-size:11px; color:#267B4E; font-weight:700; text-align:center; margin-top:4px;">📹 홈캠 실시간 영상 수신 중</div>
-                        <p id="intercomGuideText" style="font-size:11px; color:var(--muted); margin:6px 0 8px 0;">
-                            집폰에서 <b>[🏠 집에 둘게요]</b>를 켜고, 외출폰에서 코드를 입력해 연결하세요.
-                        </p>
-                        <div id="receiverPanel" style="margin-bottom:8px;">
-                            <div class="row">
-                                <button type="button" id="btnStartReceiver" class="btn-sub" style="-webkit-flex:1; flex:1; margin-right:6px;">🏠 집폰 코드 발급</button>
-                                <button type="button" id="btnStopIntercom" class="btn-outline">■ 종료</button>
-                            </div>
-                            <div id="receiverCodeBox" style="display:none; margin-top:8px; padding:10px; background:#FFFFFF; border:2px dashed #2BA6B8; border-radius:12px; text-align:center;">
-                                <span style="font-size:11px; color:var(--muted);">외출 폰에 아래 코드를 입력하세요</span><br>
-                                <strong id="myPeerCode" style="font-size:20px; letter-spacing:2px; color:#2BA6B8;">------</strong>
-                            </div>
-                        </div>
-                        <div id="callerPanel" style="margin-top:6px;">
-                            <div class="row">
-                                <input type="text" id="targetPeerCode" class="modal-input" placeholder="집폰 코드 입력 (예: PET123)" style="margin:0 6px 0 0; padding:8px 10px; font-size:12px; -webkit-flex:1; flex:1;">
-                            </div>
-                            <div class="btn-group" style="margin-top:8px;">
-                                <button type="button" id="btnCallCamOnly" class="btn-sub" style="-webkit-flex:1; flex:1; margin-right:4px; padding:9px 8px; font-size:12px;">📹 캠만 보기</button>
-                                <button type="button" id="btnCallReceiver" class="btn-sub" style="-webkit-flex:1; flex:1; margin-left:4px; padding:9px 8px; font-size:12px; background:#FFE9DF; color:#C44C1E;">🎙️ 말하기 켜기</button>
-                            </div>
-                            <div class="btn-group" id="callerControlGroup" style="display:none; margin-top:8px;">
-                                <button type="button" id="btnToggleCallerMic" class="btn-outline" style="-webkit-flex:1; flex:1; margin-right:4px; padding:8px;">🎙️ 내 마이크 끄기</button>
-                                <button type="button" id="btnToggleCallerCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-left:4px; padding:8px;">📹 영상 끄기</button>
-                                <button type="button" id="btnRemoteSwitchCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-left:4px; padding:8px;">🔄 전/후면 전환</button>
-                            </div>
-                            <button type="button" id="btnStopCaller" class="btn-outline" style="display:none; width:100%; margin-top:8px; padding:8px;">■ 외출폰 연결 종료</button>
-                        </div>
-                        <audio id="remoteAudio" autoplay playsinline style="display:none;"></audio>
                     </div>
                 </div>
 
@@ -1060,19 +949,76 @@
     </div>
 
     <nav class="tabbar">
-        <button type="button" class="tab-btn active" id="tabHome">
-            <span class="tab-icon">🏠</span>홈
-        </button>
-        <button type="button" class="tab-btn" id="tabMonitor">
-            <span class="tab-icon">📡</span>감지
-        </button>
-        <button type="button" class="tab-btn" id="tabSound">
-            <span class="tab-icon">🎵</span>사운드
-        </button>
+        <button type="button" class="tab-btn active" id="tabHome"><span class="tab-icon">🏠</span>홈</button>
+        <button type="button" class="tab-btn" id="tabMonitor"><span class="tab-icon">📡</span>감지</button>
+        <button type="button" class="tab-btn" id="tabSound"><span class="tab-icon">🎵</span>사운드</button>
     </nav>
 
     <script>
         (function () {
+            var STORAGE_KEY = 'pet_care_state_v1';
+            var COOLDOWN_MS = 10000;
+
+            var pets = [];
+            var allPhotoData = '';
+            var selectedProfileId = null;
+            var editingPetId = null;
+            var newPetSpecies = 'cat';
+
+            var isMonitoring = false;
+            var alertCount = 0;
+            var logs = [];
+            var requiredDurationSec = 3;
+            var selectedSoundType = 'cat';
+            var highSoundStartMs = 0;
+            var lastTriggerMs = 0;
+
+            var audioCtx = null;
+            var audioUnlocked = false;
+            var calmingNodes = null;
+            var micStream = null;
+            var micAnalyser = null;
+            var micData = null;
+            var micTimer = null;
+            var isMicMuted = false;
+            var simTimer = null;
+            var wakeLockObj = null;
+            var noticeTimer = null;
+
+            var voiceItems = [];
+            var lastVoiceIdx = -1;
+            var mediaRecorder = null;
+            var recordStream = null;
+            var recordChunks = [];
+            var recordInterval = null;
+            var recordSeconds = 0;
+
+            var camStream = null;
+            var isCamActive = false;
+            var currentFacingMode = 'environment';
+
+            var peer = null;
+            var dataConn = null;
+            var currentCall = null;
+            var voiceCall = null;
+            var intercomStream = null;
+            var intercomTimeout = null;
+            var currentDeviceRole = null;
+            var isCallerMicOn = false;
+            var isCallerCamVisible = true;
+            var lastViewerId = null;
+
+            var PEER_CONFIG = {
+                config: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        { urls: 'stun:stun2.l.google.com:19302' }
+                    ]
+                }
+            };
+
+            // DOM 요소 참조
             var appEl = document.getElementById('app');
             var noticeBox = document.getElementById('noticeBox');
             var profileBar = document.getElementById('profileBar');
@@ -1091,23 +1037,25 @@
             var btnChangePhoto = document.getElementById('btnChangePhoto');
             var petPhotoInput = document.getElementById('petPhotoInput');
             var homeStatusBadge = document.getElementById('homeStatusBadge');
-            var statLastTime = document.getElementById('statLastTime');
+            var statPeace = document.getElementById('statPeace');
             var statAlerts = document.getElementById('statAlerts');
             var statSound = document.getElementById('statSound');
             var btnToggleMonitor = document.getElementById('btnToggleMonitor');
 
             var petCamCard = document.getElementById('petCamCard');
-            var localCamVideo = document.getElementById('localCamVideo');
             var petCamBadge = document.getElementById('petCamBadge');
+            var localCamVideo = document.getElementById('localCamVideo');
             var camShareCodeBox = document.getElementById('camShareCodeBox');
             var camPeerCode = document.getElementById('camPeerCode');
             var btnSwitchCam = document.getElementById('btnSwitchCam');
             var btnToggleCam = document.getElementById('btnToggleCam');
             var btnToggleMic = document.getElementById('btnToggleMic');
+
             var quickMonitor = document.getElementById('quickMonitor');
             var quickSound = document.getElementById('quickSound');
             var quickLog = document.getElementById('quickLog');
             var monitorCard = document.getElementById('monitorCard');
+            var intercomCard = document.getElementById('intercomCard');
             var soundCard = document.getElementById('soundCard');
             var logCard = document.getElementById('logCard');
 
@@ -1177,74 +1125,6 @@
             var tabMonitor = document.getElementById('tabMonitor');
             var tabSound = document.getElementById('tabSound');
 
-            var STORAGE_KEY = 'bomnal_cam_state_v1';
-            var pets = [];
-            var allPhotoData = '';
-            var selectedProfileId = null;
-            var editingPetId = null;
-            var newPetSpecies = 'cat';
-
-            var isMonitoring = false;
-            var requiredDurationSec = 3;
-            var highSoundStartMs = 0;
-            var lastTriggerMs = 0;
-            var COOLDOWN_MS = 10000;
-            var alertCount = 0;
-            var lastDetectedTime = '없음';
-            var logs = [];
-            var selectedSoundType = 'cat';
-
-            var audioCtx = null;
-            var calmingNodes = null;
-            var audioUnlocked = false;
-
-            var micStream = null;
-            var micAnalyser = null;
-            var micData = null;
-            var micTimer = null;
-            var simTimer = null;
-
-            var wakeLockObj = null;
-            var noticeTimer = null;
-
-            var voiceItems = [];
-            var lastVoiceIdx = -1;
-            var mediaRecorder = null;
-            var recordStream = null;
-            var recordChunks = [];
-            var recordInterval = null;
-            var recordSeconds = 0;
-
-            var peer = null;
-            var dataConn = null;
-            var currentCall = null;
-            var intercomStream = null;
-            var intercomTimeout = null;
-
-            var camStream = null;
-            var isCamActive = false;
-            var isMicActive = false;
-            var isCallerCamVisible = true;
-            var currentFacingMode = 'environment';
-            var currentDeviceRole = null;
-
-            var PEER_CONFIG = {
-                config: {
-                    iceServers: [
-                        { urls: 'stun:stun.l.google.com:19302' },
-                        { urls: 'stun:stun1.l.google.com:19302' },
-                        { urls: 'stun:stun2.l.google.com:19302' }
-                    ]
-                }
-            };
-
-            function clearIntercomTimeout() {
-                if (intercomTimeout) {
-                    clearTimeout(intercomTimeout);
-                    intercomTimeout = null;
-                }
-            }
-
             function showNotice(msg) {
                 noticeBox.innerHTML = msg;
                 noticeBox.style.display = 'block';
@@ -1252,6 +1132,129 @@
                 noticeTimer = setTimeout(function () {
                     noticeBox.style.display = 'none';
                 }, 4000);
+            }
+
+            function ensureAudioCtx() {
+                try {
+                    var AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return null;
+                    if (!audioCtx) audioCtx = new AC();
+                    if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+                    return audioCtx;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // 모바일 브라우저 원격 오디오 자동 재생 잠금 해제
+            function unlockAudioForAutoPlay() {
+                ensureAudioCtx();
+                if (audioUnlocked) return;
+                audioUnlocked = true;
+                try {
+                    var silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+                    voicePlayer.src = silentWav;
+                    var p = voicePlayer.play();
+                    if (p && p.then) {
+                        p.then(function () {
+                            voicePlayer.pause();
+                            voicePlayer.currentTime = 0;
+                        }).catch(function () {});
+                    }
+                    if (remoteAudio) {
+                        remoteAudio.src = silentWav;
+                        var p2 = remoteAudio.play();
+                        if (p2 && p2.then) {
+                            p2.then(function () {
+                                remoteAudio.pause();
+                                remoteAudio.src = '';
+                            }).catch(function () {});
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function dataUrlToArrayBuffer(dataUrl) {
+                var base64 = dataUrl.split(',')[1];
+                var binary = window.atob(base64);
+                var len = binary.length;
+                var bytes = new Uint8Array(len);
+                for (var i = 0; i < len; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return bytes.buffer;
+            }
+
+            function playViaAudioContext(dataUrl) {
+                var ctx = ensureAudioCtx();
+                if (!ctx || !dataUrl) return;
+                try {
+                    var ab = dataUrlToArrayBuffer(dataUrl);
+                    ctx.decodeAudioData(ab, function (buffer) {
+                        var src = ctx.createBufferSource();
+                        src.buffer = buffer;
+                        src.connect(ctx.destination);
+                        src.start(0);
+                    }, function () {});
+                } catch (e) {}
+            }
+
+            function playRemoteVoiceAuto(dataUrl) {
+                try {
+                    voicePlayer.src = dataUrl;
+                    voicePlayer.currentTime = 0;
+                    var playPromise = voicePlayer.play();
+                    if (playPromise && playPromise.catch) {
+                        playPromise.catch(function () {
+                            playViaAudioContext(dataUrl);
+                        });
+                    }
+                    // 카메라 영상 보호
+                    setTimeout(function () {
+                        if (isCamActive && localCamVideo && localCamVideo.paused) {
+                            try { localCamVideo.play(); } catch (e) {}
+                        }
+                    }, 300);
+                } catch (e) {
+                    playViaAudioContext(dataUrl);
+                }
+            }
+
+            function loadState() {
+                try {
+                    var raw = window.localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && parsed.pets && parsed.pets.length > 0) {
+                            pets = parsed.pets;
+                            allPhotoData = parsed.allPhotoData || '';
+                            selectedProfileId = pets.length >= 2 ? 'all' : pets[0].id;
+                            return;
+                        }
+                    }
+                } catch (e) {}
+                pets = [];
+                selectedProfileId = null;
+            }
+
+            function saveState(skipSync) {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        pets: pets,
+                        allPhotoData: allPhotoData
+                    }));
+                } catch (e) {}
+                if (!skipSync) {
+                    sendPetsSync();
+                }
+            }
+
+            function sendPetsSync() {
+                if (dataConn && dataConn.open) {
+                    try {
+                        dataConn.send({ type: 'SYNC_PETS', pets: pets, allPhotoData: allPhotoData });
+                    } catch (e) {}
+                }
             }
 
             function switchTab(tab) {
@@ -1269,1147 +1272,6 @@
                     }
                 }, 60);
             }
-
-            function ensureAudioCtx() {
-                try {
-                    var AC = window.AudioContext || window.webkitAudioContext;
-                    if (!AC) return null;
-                    if (!audioCtx) audioCtx = new AC();
-                    if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
-                    return audioCtx;
-                } catch (e) {
-                    return null;
-                }
-            }
-
-            function unlockAudioForAutoPlay() {
-                ensureAudioCtx();
-                if (audioUnlocked) return;
-                audioUnlocked = true;
-                try {
-                    var silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-                    voicePlayer.src = silentWav;
-                    var p = voicePlayer.play();
-                    if (p && p.then) {
-                        p.then(function () {
-                            voicePlayer.pause();
-                            voicePlayer.currentTime = 0;
-                        }).catch(function () {});
-                    }
-                    remoteAudio.src = silentWav;
-                    var p2 = remoteAudio.play();
-                    if (p2 && p2.then) {
-                        p2.then(function () {
-                            remoteAudio.pause();
-                            remoteAudio.currentTime = 0;
-                            remoteAudio.src = '';
-                        }).catch(function () {});
-                    }
-                } catch (e) {}
-            }
-
-            function dataUrlToArrayBuffer(dataUrl) {
-                var base64 = dataUrl.split(',')[1];
-                var binary = window.atob(base64);
-                var len = binary.length;
-                var bytes = new Uint8Array(len);
-                for (var i = 0; i < len; i++) {
-                    bytes[i] = binary.charCodeAt(i);
-                }
-                return bytes.buffer;
-            }
-
-            function playRemoteVoiceAuto(dataUrl) {
-                try {
-                    voicePlayer.src = dataUrl;
-                    voicePlayer.currentTime = 0;
-                    var playPromise = voicePlayer.play();
-                    if (playPromise && playPromise.catch) {
-                        playPromise.catch(function () {
-                            playViaAudioContext(dataUrl);
-                        });
-                    }
-                } catch (e) {
-                    playViaAudioContext(dataUrl);
-                }
-                setTimeout(function () {
-                    if (localCamVideo && camStream && localCamVideo.paused) {
-                        try { localCamVideo.play(); } catch (e) {}
-                    }
-                    if (remoteVideo && remoteVideo.srcObject && remoteVideo.paused) {
-                        try { remoteVideo.play(); } catch (e) {}
-                    }
-                }, 300);
-            }
-
-            function playViaAudioContext(dataUrl) {
-                var ctx = ensureAudioCtx();
-                if (!ctx || !dataUrl) return;
-                try {
-                    var ab = dataUrlToArrayBuffer(dataUrl);
-                    ctx.decodeAudioData(ab, function (buffer) {
-                        var src = ctx.createBufferSource();
-                        src.buffer = buffer;
-                        src.connect(ctx.destination);
-                        src.start(0);
-                    }, function () {});
-                } catch (e) {}
-            }
-
-            function showRemoteStream(stream) {
-                if (!stream) return;
-                remoteVideo.srcObject = stream;
-                if (isCallerCamVisible) {
-                    remoteVideo.style.display = 'block';
-                    remoteVideoHint.style.display = 'block';
-                }
-                intercomBadge.className = 'badge ok';
-                intercomBadge.innerHTML = '📹 영상 수신 중';
-                try { remoteVideo.play(); } catch (e) {}
-            }
-
-            function setDeviceRoleUI(role) {
-                currentDeviceRole = role;
-                if (role === 'home') {
-                    roleBanner.style.display = 'block';
-                    roleBanner.style.background = '#E5F6EC';
-                    roleBanner.style.color = '#267B4E';
-                    roleBanner.innerHTML = '🏠 현재 기기: 집폰(홈캠) 모드';
-                    intercomGuideText.innerHTML = '외출폰에서 아래 코드를 입력하면 <b>이 기기의 카메라 영상</b>이 전송되고 목소리가 스피커로 나옵니다.';
-                    receiverPanel.style.display = 'block';
-                    callerPanel.style.display = 'none';
-                    remoteVideo.style.display = 'none';
-                    remoteVideoHint.style.display = 'none';
-                    btnToggleMonitor.innerHTML = isMonitoring ? '모니터링 정지하기' : '모니터링 시작하기';
-                } else if (role === 'away') {
-                    roleBanner.style.display = 'block';
-                    roleBanner.style.background = '#FFF6D6';
-                    roleBanner.style.color = '#7A5C00';
-                    roleBanner.innerHTML = '📱 현재 기기: 외출폰(원격 보기) 모드';
-                    intercomGuideText.innerHTML = '집폰 코드를 입력한 뒤 <b>[📹 캠만 보기]</b> 또는 <b>[🎙️ 말하기 켜기]</b>를 누르세요.';
-                    receiverPanel.style.display = 'none';
-                    callerPanel.style.display = 'block';
-                    btnStopCaller.style.display = 'block';
-                    petCamCard.style.display = 'none';
-                    btnToggleMonitor.innerHTML = '📱 외출폰 모드 (아래에서 영상 확인)';
-                } else {
-                    roleBanner.style.display = 'none';
-                    intercomGuideText.innerHTML = '집폰에서 <b>[🏠 집에 둘게요]</b>를 켜고, 외출폰에서 코드를 입력해 연결하세요.';
-                    receiverPanel.style.display = 'block';
-                    callerPanel.style.display = 'block';
-                    btnStopCaller.style.display = 'none';
-                    remoteVideo.style.display = 'none';
-                    remoteVideoHint.style.display = 'none';
-                    btnToggleMonitor.innerHTML = isMonitoring ? '모니터링 정지하기' : '모니터링 시작하기';
-                }
-            }
-
-            function stopIntercom() {
-                clearIntercomTimeout();
-                if (currentCall) {
-                    try { currentCall.close(); } catch (e) {}
-                    currentCall = null;
-                }
-                if (dataConn) {
-                    try { dataConn.close(); } catch (e) {}
-                    dataConn = null;
-                }
-                if (intercomStream) {
-                    var tracks = intercomStream.getTracks();
-                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
-                    intercomStream = null;
-                }
-                if (peer) {
-                    try { peer.destroy(); } catch (e) {}
-                    peer = null;
-                }
-                receiverCodeBox.style.display = 'none';
-                if (camShareCodeBox) camShareCodeBox.style.display = 'none';
-                remoteVideo.srcObject = null;
-                intercomBadge.className = 'badge';
-                intercomBadge.innerHTML = '대기 중';
-                btnCallReceiver.innerHTML = '🎙️ 말하기 켜기';
-                btnCallReceiver.disabled = false;
-                if (btnCallCamOnly) {
-                    btnCallCamOnly.innerHTML = '📹 캠만 보기';
-                    btnCallCamOnly.disabled = false;
-                }
-                if (btnToggleCallerMic) {
-                    btnToggleCallerMic.innerHTML = '🎙️ 내 마이크 끄기';
-                }
-                if (btnToggleCallerCam) {
-                    btnToggleCallerCam.innerHTML = '📹 영상 끄기';
-                }
-                if (callerControlGroup) {
-                    callerControlGroup.style.display = 'none';
-                }
-                isCallerCamVisible = true;
-                btnStartReceiver.disabled = false;
-                setDeviceRoleUI(null);
-            }
-
-            function sendPetsSync() {
-                if (dataConn && dataConn.open) {
-                    try {
-                        dataConn.send({
-                            type: 'SYNC_PETS',
-                            pets: pets,
-                            allPhotoData: allPhotoData
-                        });
-                    } catch (e) {}
-                }
-            }
-
-            function sendCamToViewer(viewerId) {
-                if (!peer || !viewerId) return;
-                function doCall(streamToSend) {
-                    if (!streamToSend) return;
-                    var call = peer.call(viewerId, streamToSend);
-                    if (call) {
-                        currentCall = call;
-                        call.on('close', function () {
-                            intercomBadge.className = 'badge ok';
-                            intercomBadge.innerHTML = '홈캠 대기 중';
-                        });
-                    }
-                    intercomBadge.className = 'badge ok';
-                    intercomBadge.innerHTML = '📹 외출폰에 영상 전송 중';
-                }
-                if (camStream) {
-                    doCall(camStream);
-                } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                    navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode }, audio: false })
-                        .then(function (stream) {
-                            camStream = stream;
-                            localCamVideo.srcObject = stream;
-                            petCamCard.style.display = 'block';
-                            isCamActive = true;
-                            petCamBadge.className = 'badge ok';
-                            petCamBadge.innerHTML = '펫캠 실행 중';
-                            doCall(stream);
-                        })
-                        .catch(function () {});
-                }
-            }
-
-            function bindDataConnection(conn) {
-                dataConn = conn;
-                dataConn.on('open', function () {
-                    sendPetsSync();
-                    if (currentDeviceRole === 'away' && peer && peer.id) {
-                        try {
-                            dataConn.send({
-                                type: 'SEND_CAM_TO_ME',
-                                viewerId: peer.id
-                            });
-                        } catch (e) {}
-                    }
-                });
-                dataConn.on('data', function (msg) {
-                    if (!msg) return;
-                    if (msg.type === 'SEND_CAM_TO_ME' && msg.viewerId) {
-                        sendCamToViewer(msg.viewerId);
-                    } else if (msg.type === 'SWITCH_CAM') {
-                        // 외출폰 요청으로 집폰 카메라 전/후면 전환 후 새 스트림을 다시 전송
-                        currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
-                        var viewerId = msg.viewerId || (dataConn && dataConn.peer);
-                        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                            stopPetCam();
-                            navigator.mediaDevices.getUserMedia({
-                                video: { facingMode: currentFacingMode },
-                                audio: false
-                            })
-                                .then(function (stream) {
-                                    camStream = stream;
-                                    localCamVideo.srcObject = stream;
-                                    try { localCamVideo.play(); } catch (e) {}
-                                    isCamActive = true;
-                                    petCamCard.style.display = 'block';
-                                    petCamBadge.className = 'badge ok';
-                                    petCamBadge.innerHTML = '펫캠 실행 중';
-                                    btnToggleCam.innerHTML = '카메라 끄기';
-                                    if (viewerId) sendCamToViewer(viewerId);
-                                    showNotice('🔄 외출폰 요청으로 카메라 전/후면을 전환했습니다.');
-                                })
-                                .catch(function () {
-                                    showNotice('카메라 전환에 실패했습니다.');
-                                });
-                        }
-                    } else if (msg.type === 'SYNC_PETS' && msg.pets) {
-                        pets = msg.pets;
-                        if (typeof msg.allPhotoData === 'string') {
-                            allPhotoData = msg.allPhotoData;
-                        }
-                        if (pets.length === 0) {
-                            selectedProfileId = null;
-                        } else if (pets.length === 1) {
-                            selectedProfileId = pets[0].id;
-                        } else if (!selectedProfileId) {
-                            selectedProfileId = 'all';
-                        }
-                        saveState(true);
-                        renderProfiles();
-                        showNotice('다른 기기와 반려동물 목록이 자동으로 동기화되었어요! 🔄');
-                    } else if (msg.type === 'PLAY_VOICE' && msg.dataUrl) {
-                        playRemoteVoiceAuto(msg.dataUrl);
-                        addLog('원격 목소리', msg.name || '보호자 목소리', '집폰 스피커 자동 재생');
-                        showNotice('🔊 외출폰에서 보낸 목소리(' + (msg.name || '') + ')를 재생합니다!');
-                    } else if (msg.type === 'PLAY_CALMING' && msg.soundType) {
-                        selectSoundType(msg.soundType);
-                        playCalmingSound(0);
-                        addLog('원격 사운드', getSoundLabel(msg.soundType), '집폰 스피커 자동 재생');
-                        showNotice('🎵 외출폰에서 보낸 ' + getSoundLabel(msg.soundType) + '을(를) 재생합니다!');
-                    } else if (msg.type === 'STOP_CALMING') {
-                        stopCalmingSound();
-                        showNotice('■ 외출폰 요청으로 진정 사운드를 정지했습니다.');
-                    }
-                });
-                dataConn.on('close', function () {
-                    dataConn = null;
-                });
-            }
-
-            function startReceiverMode() {
-                if (typeof window.Peer === 'undefined') {
-                    showNotice('실시간 연결 라이브러리(PeerJS)를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
-                    return;
-                }
-                unlockAudioForAutoPlay();
-                stopIntercom();
-                setDeviceRoleUI('home');
-                var code = 'PET' + Math.floor(100 + Math.random() * 900);
-                intercomBadge.className = 'badge warn';
-                intercomBadge.innerHTML = '코드 발급 중...';
-                if (!camStream && !isCamActive) {
-                    startPetCam();
-                }
-                try {
-                    peer = new Peer(code, PEER_CONFIG);
-                } catch (e) {
-                    showNotice('실시간 수신 모드를 시작할 수 없습니다.');
-                    stopIntercom();
-                    return;
-                }
-                intercomTimeout = setTimeout(function () {
-                    if (intercomBadge.innerHTML === '코드 발급 중...') {
-                        showNotice('서버 응답이 늦어지고 있습니다. 인터넷 연결을 확인하고 다시 눌러주세요.');
-                        stopIntercom();
-                    }
-                }, 10000);
-                peer.on('open', function (id) {
-                    clearIntercomTimeout();
-                    myPeerCode.innerHTML = id;
-                    receiverCodeBox.style.display = 'block';
-                    if (camPeerCode && camShareCodeBox) {
-                        camPeerCode.innerHTML = id;
-                        camShareCodeBox.style.display = 'block';
-                    }
-                    intercomBadge.className = 'badge ok';
-                    intercomBadge.innerHTML = '홈캠 대기 중';
-                    btnStartReceiver.disabled = true;
-                    showNotice('🏠 홈캠 준비 완료! 외출 폰에 ' + id + ' 코드를 입력하세요.');
-                });
-                peer.on('connection', function (conn) {
-                    bindDataConnection(conn);
-                });
-                peer.on('call', function (call) {
-                    currentCall = call;
-                    call.answer();
-                    function playIncomingAudio(stream) {
-                        if (stream && stream.getAudioTracks && stream.getAudioTracks().length > 0) {
-                            remoteAudio.srcObject = stream;
-                            remoteAudio.muted = false;
-                            remoteAudio.volume = 1.0;
-                            try { remoteAudio.play(); } catch (e) {}
-                            intercomBadge.className = 'badge alert';
-                            intercomBadge.innerHTML = '🎙️ 외출폰 목소리 수신 중';
-                        }
-                    }
-                    call.on('stream', playIncomingAudio);
-                    if (call.peerConnection) {
-                        call.peerConnection.addEventListener('track', function (ev) {
-                            if (ev.streams && ev.streams[0]) {
-                                playIncomingAudio(ev.streams[0]);
-                            }
-                        });
-                    }
-                });
-                peer.on('error', function () {
-                    showNotice('연결 중 오류가 발생했습니다. 다시 시도해 주세요.');
-                    stopIntercom();
-                });
-            }
-
-            function startCallerMode(withMic) {
-                var targetId = targetPeerCode.value.replace(/\s+/g, '').toUpperCase();
-                if (!targetId) {
-                    showNotice('집폰에 표시된 코드를 입력해 주세요. (예: PET123)');
-                    return;
-                }
-                if (typeof window.Peer === 'undefined') {
-                    showNotice('실시간 연결 라이브러리(PeerJS)를 불러오지 못했습니다.');
-                    return;
-                }
-                stopIntercom();
-                setDeviceRoleUI('away');
-                intercomBadge.className = 'badge warn';
-                intercomBadge.innerHTML = '집폰 연결 중...';
-
-                function connectPeer(audioStream) {
-                    intercomStream = audioStream || null;
-                    peer = new Peer(PEER_CONFIG);
-                    intercomTimeout = setTimeout(function () {
-                        if (intercomBadge.innerHTML === '집폰 연결 중...') {
-                            showNotice('집폰과 연결 시간이 초과되었습니다. 코드와 네트워크를 확인해 주세요.');
-                            stopIntercom();
-                        }
-                    }, 10000);
-                    peer.on('open', function () {
-                        clearIntercomTimeout();
-                        var conn = peer.connect(targetId);
-                        if (conn) bindDataConnection(conn);
-                        if (audioStream) {
-                            peer.call(targetId, audioStream);
-                        }
-                        if (callerControlGroup) {
-                            callerControlGroup.style.display = 'flex';
-                        }
-                        if (btnToggleCallerMic) {
-                            btnToggleCallerMic.innerHTML = audioStream ? '🎙️ 내 마이크 끄기' : '🔇 내 마이크 켜기';
-                        }
-                        if (btnCallCamOnly) {
-                            btnCallCamOnly.innerHTML = withMic ? '📹 캠만 보기' : '연결됨';
-                            btnCallCamOnly.disabled = !withMic;
-                        }
-                        btnCallReceiver.innerHTML = withMic ? '말하기 중' : '🎙️ 말하기 켜기';
-                        btnCallReceiver.disabled = withMic;
-                        intercomBadge.className = 'badge warn';
-                        intercomBadge.innerHTML = '영상 요청 중...';
-                        showNotice('📱 ' + targetId + ' 집폰에 연결되었습니다!');
-                    });
-                    peer.on('call', function (incomingCall) {
-                        currentCall = incomingCall;
-                        incomingCall.answer();
-                        incomingCall.on('stream', function (remoteStream) {
-                            showRemoteStream(remoteStream);
-                        });
-                        if (incomingCall.peerConnection) {
-                            incomingCall.peerConnection.addEventListener('track', function (ev) {
-                                if (ev.streams && ev.streams[0]) {
-                                    showRemoteStream(ev.streams[0]);
-                                }
-                            });
-                        }
-                    });
-                    peer.on('error', function () {
-                        showNotice('집폰 코드를 찾을 수 없거나 연결에 실패했습니다.');
-                        stopIntercom();
-                    });
-                }
-
-                if (withMic) {
-                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                        showNotice('이 브라우저는 마이크 기능을 지원하지 않습니다. [캠만 보기]를 이용해 주세요.');
-                        connectPeer(null);
-                        return;
-                    }
-                    navigator.mediaDevices.getUserMedia({ audio: true })
-                        .then(function (stream) {
-                            connectPeer(stream);
-                        })
-                        .catch(function () {
-                            showNotice('마이크 권한이 거부되어 [캠만 보기]로 연결합니다.');
-                            connectPeer(null);
-                        });
-                } else {
-                    connectPeer(null);
-                }
-            }
-
-            if (btnQuickHomeRole) {
-                btnQuickHomeRole.addEventListener('click', function () {
-                    unlockAudioForAutoPlay();
-                    switchTab('home');
-                    startReceiverMode();
-                });
-            }
-            if (btnQuickAwayRole) {
-                btnQuickAwayRole.addEventListener('click', function () {
-                    setDeviceRoleUI('away');
-                    goToSection('sound', soundCard);
-                    setTimeout(function () {
-                        if (targetPeerCode) targetPeerCode.focus();
-                    }, 120);
-                });
-            }
-
-            if (btnStartReceiver) btnStartReceiver.addEventListener('click', startReceiverMode);
-            if (btnCallCamOnly) btnCallCamOnly.addEventListener('click', function () { startCallerMode(false); });
-            if (btnCallReceiver) btnCallReceiver.addEventListener('click', function () { startCallerMode(true); });
-            if (btnStopIntercom) btnStopIntercom.addEventListener('click', function () {
-                stopIntercom();
-                showNotice('홈캠 모드를 종료했습니다.');
-            });
-            if (btnStopCaller) btnStopCaller.addEventListener('click', function () {
-                stopIntercom();
-                showNotice('외출폰 연결을 종료했습니다.');
-            });
-
-            if (btnToggleCallerMic) {
-                btnToggleCallerMic.addEventListener('click', function () {
-                    if (intercomStream) {
-                        var audioTracks = intercomStream.getAudioTracks();
-                        if (audioTracks && audioTracks.length > 0) {
-                            var nextEnabled = !audioTracks[0].enabled;
-                            for (var i = 0; i < audioTracks.length; i++) {
-                                audioTracks[i].enabled = nextEnabled;
-                            }
-                            btnToggleCallerMic.innerHTML = nextEnabled ? '🎙️ 내 마이크 끄기' : '🔇 내 마이크 켜기';
-                            showNotice(nextEnabled ? '외출폰 마이크를 켰습니다.' : '외출폰 마이크를 껐습니다.');
-                            return;
-                        }
-                    }
-                    var targetId = targetPeerCode.value.replace(/\s+/g, '').toUpperCase();
-                    if (!targetId || !peer) {
-                        showNotice('먼저 집폰에 연결해 주세요.');
-                        return;
-                    }
-                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                        showNotice('이 브라우저는 마이크 기능을 지원하지 않습니다.');
-                        return;
-                    }
-                    navigator.mediaDevices.getUserMedia({ audio: true })
-                        .then(function (stream) {
-                            intercomStream = stream;
-                            peer.call(targetId, stream);
-                            btnToggleCallerMic.innerHTML = '🎙️ 내 마이크 끄기';
-                            showNotice('🎙️ 외출폰 마이크를 켜서 집폰으로 목소리를 보냅니다!');
-                        })
-                        .catch(function () {
-                            showNotice('마이크 권한을 허용해 주세요.');
-                        });
-                });
-            }
-
-            if (btnToggleCallerCam) {
-                btnToggleCallerCam.addEventListener('click', function () {
-                    isCallerCamVisible = !isCallerCamVisible;
-                    if (isCallerCamVisible) {
-                        if (remoteVideo.srcObject) {
-                            remoteVideo.style.display = 'block';
-                            remoteVideoHint.style.display = 'block';
-                            try { remoteVideo.play(); } catch (e) {}
-                        }
-                        btnToggleCallerCam.innerHTML = '📹 영상 끄기';
-                        showNotice('집폰 영상 화면을 다시 켰습니다.');
-                    } else {
-                        remoteVideo.style.display = 'none';
-                        remoteVideoHint.style.display = 'none';
-                        btnToggleCallerCam.innerHTML = '📹 영상 켜기';
-                        showNotice('집폰 영상 화면을 잠시 껐습니다. (연결은 유지됩니다)');
-                    }
-                });
-            }
-
-            if (btnRemoteSwitchCam) {
-                btnRemoteSwitchCam.addEventListener('click', function () {
-                    if (dataConn && dataConn.open && peer && peer.id) {
-                        try {
-                            dataConn.send({ type: 'SWITCH_CAM', viewerId: peer.id });
-                            showNotice('📡 집폰 카메라 전/후면 전환을 요청했습니다!');
-                        } catch (e) {}
-                    } else {
-                        showNotice('먼저 집폰에 연결해 주세요.');
-                    }
-                });
-            }
-
-            function stopPetCam() {
-                if (camStream) {
-                    var tracks = camStream.getTracks();
-                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
-                    camStream = null;
-                }
-                if (localCamVideo) {
-                    localCamVideo.srcObject = null;
-                }
-                isCamActive = false;
-                if (petCamBadge) {
-                    petCamBadge.className = 'badge';
-                    petCamBadge.innerHTML = '꺼짐';
-                }
-                if (btnToggleCam) {
-                    btnToggleCam.innerHTML = '카메라 켜기';
-                }
-            }
-
-            function startMic() {
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    showNotice('이 브라우저는 실시간 마이크 감지를 지원하지 않습니다.');
-                    return;
-                }
-                stopMic();
-                var ctx = ensureAudioCtx();
-                if (!ctx) {
-                    showNotice('오디오 분석기를 시작할 수 없습니다.');
-                    return;
-                }
-                navigator.mediaDevices.getUserMedia({ audio: true })
-                    .then(function (stream) {
-                        micStream = stream;
-                        isMicActive = true;
-                        if (btnToggleMic) btnToggleMic.innerHTML = '마이크 끄기';
-                        var source = ctx.createMediaStreamSource(stream);
-                        micAnalyser = ctx.createAnalyser();
-                        micAnalyser.fftSize = 256;
-                        source.connect(micAnalyser);
-                        micData = new Uint8Array(micAnalyser.frequencyBinCount);
-                        micTimer = setInterval(function () {
-                            if (!micAnalyser || !micData) return;
-                            micAnalyser.getByteTimeDomainData(micData);
-                            var sum = 0;
-                            for (var i = 0; i < micData.length; i++) {
-                                var v = (micData[i] - 128) / 128;
-                                sum += v * v;
-                            }
-                            var rms = Math.sqrt(sum / micData.length);
-                            var level = Math.min(100, Math.round(rms * 250));
-                            processSoundLevel(level, '실시간 마이크');
-                        }, 150);
-                        showNotice('실시간 소리 감지를 시작했습니다! 📡');
-                    })
-                    .catch(function () {
-                        isMicActive = false;
-                        if (btnToggleMic) btnToggleMic.innerHTML = '마이크 켜기';
-                        showNotice('소리 감지를 위해 마이크 권한을 허용해 주세요.');
-                    });
-            }
-
-            function stopMic() {
-                if (micTimer) { clearInterval(micTimer); micTimer = null; }
-                if (micStream) {
-                    var tracks = micStream.getTracks();
-                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
-                    micStream = null;
-                }
-                isMicActive = false;
-                if (btnToggleMic) btnToggleMic.innerHTML = '마이크 켜기';
-                highSoundStartMs = 0;
-                soundFill.style.width = '0%';
-                holdBarFill.style.width = '0%';
-                soundLevelText.innerHTML = '0 / 100';
-            }
-
-            if (btnSwitchCam) {
-                btnSwitchCam.addEventListener('click', function () {
-                    currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
-                    if (isCamActive) startPetCam();
-                });
-            }
-            if (btnToggleCam) {
-                btnToggleCam.addEventListener('click', function () {
-                    if (isCamActive) stopPetCam();
-                    else startPetCam();
-                });
-            }
-            if (btnToggleMic) {
-                btnToggleMic.addEventListener('click', function () {
-                    if (isMicActive) stopMic();
-                    else startMic();
-                });
-            }
-
-            function toggleWakeLock() {
-                if (navigator.wakeLock && navigator.wakeLock.request) {
-                    if (wakeLockObj) {
-                        wakeLockObj.release();
-                        wakeLockObj = null;
-                        btnWakeLock.className = 'wake-btn';
-                        btnWakeLock.innerHTML = '💡 화면 켜짐 유지';
-                        showNotice('화면 켜짐 유지를 해제했습니다.');
-                    } else {
-                        navigator.wakeLock.request('screen')
-                            .then(function (wl) {
-                                wakeLockObj = wl;
-                                btnWakeLock.className = 'wake-btn active';
-                                btnWakeLock.innerHTML = '✅ 화면 유지 중';
-                                showNotice('모니터링 중 화면이 자동으로 꺼지지 않도록 설정했습니다.');
-                            })
-                            .catch(function () {
-                                showNotice('설정 > 디스플레이 > 자동 잠금 > 안 함으로 설정해 주세요.');
-                            });
-                    }
-                } else {
-                    showNotice('설정 > 디스플레이 > 자동 잠금 > 안 함으로 설정해 주세요.');
-                }
-            }
-
-            function processSoundLevel(level, sourceLabel) {
-                var thresh = parseInt(soundThreshold.value, 10);
-                soundLevelText.innerHTML = level + ' / 100';
-                soundFill.style.width = level + '%';
-                soundFill.className = level >= thresh ? 'meter-fill danger' : 'meter-fill';
-
-                var nowMs = new Date().getTime();
-                if (level >= thresh) {
-                    if (highSoundStartMs === 0) highSoundStartMs = nowMs;
-                    var elapsedSec = (nowMs - highSoundStartMs) / 1000;
-                    var pct = Math.min(100, Math.round((elapsedSec / requiredDurationSec) * 100));
-                    holdBarFill.style.width = pct + '%';
-                    if (holdStatusText) {
-                        holdStatusText.innerHTML = '감지 유지 중 (' + elapsedSec.toFixed(1) + '초 / ' + requiredDurationSec + '초)';
-                    }
-                    if (elapsedSec >= requiredDurationSec && (nowMs - lastTriggerMs) > COOLDOWN_MS) {
-                        lastTriggerMs = nowMs;
-                        highSoundStartMs = 0;
-                        alertCount++;
-                        var d = new Date();
-                        lastDetectedTime = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-                        statLastTime.innerHTML = lastDetectedTime;
-                        statAlerts.innerHTML = alertCount + '회';
-                        if (chkAutoUseVoice && chkAutoUseVoice.checked && voiceItems.length > 0) {
-                            var picked = pickVoiceItem();
-                            if (picked) {
-                                try {
-                                    voicePlayer.src = picked.url;
-                                    voicePlayer.style.display = 'block';
-                                    voicePlayer.currentTime = 0;
-                                    voicePlayer.play();
-                                } catch (e) {}
-                                addLog(sourceLabel, requiredDurationSec + '초 이상 지속', '목소리: ' + picked.name);
-                            }
-                        } else {
-                            playCalmingSound(8);
-                            addLog(sourceLabel, requiredDurationSec + '초 이상 지속', getSoundLabel(selectedSoundType) + ' 재생');
-                        }
-                        showNotice('⚠️ ' + sourceLabel + ' 감지! 진정 사운드를 자동 재생합니다.');
-                    }
-                } else {
-                    highSoundStartMs = 0;
-                    holdBarFill.style.width = '0%';
-                    if (holdStatusText) holdStatusText.innerHTML = '대기 중';
-                }
-            }
-
-            function runSoundSimulation(durationSec, label) {
-                if (simTimer) clearInterval(simTimer);
-                var startMs = new Date().getTime();
-                var targetLevel = Math.min(100, parseInt(soundThreshold.value, 10) + 18);
-                simTimer = setInterval(function () {
-                    var elapsed = (new Date().getTime() - startMs) / 1000;
-                    if (elapsed >= durationSec) {
-                        clearInterval(simTimer);
-                        simTimer = null;
-                        processSoundLevel(10, label);
-                    } else {
-                        processSoundLevel(targetLevel, label);
-                    }
-                }, 150);
-            }
-
-            function pickVoiceItem() {
-                if (voiceItems.length === 0) return null;
-                if (voiceItems.length === 1) {
-                    lastVoiceIdx = 0;
-                    return voiceItems[0];
-                }
-                if (chkRandomVoice && chkRandomVoice.checked) {
-                    var idx = Math.floor(Math.random() * voiceItems.length);
-                    if (idx === lastVoiceIdx) idx = (idx + 1) % voiceItems.length;
-                    lastVoiceIdx = idx;
-                    return voiceItems[idx];
-                }
-                lastVoiceIdx = (lastVoiceIdx + 1) % voiceItems.length;
-                return voiceItems[lastVoiceIdx];
-            }
-
-            function renderVoiceList() {
-                voiceBadge.innerHTML = voiceItems.length + '개 등록됨';
-                voiceBadge.className = voiceItems.length > 0 ? 'badge ok' : 'badge';
-                if (voiceItems.length === 0) {
-                    voiceList.innerHTML = '';
-                    voicePlayer.style.display = 'none';
-                    return;
-                }
-                var html = '';
-                for (var i = 0; i < voiceItems.length; i++) {
-                    var v = voiceItems[i];
-                    html += '<li class="voice-item">' +
-                        '<span class="voice-item-name" title="' + v.name + '">🎵 ' + v.name + '</span>' +
-                        '<span class="voice-item-actions">' +
-                        '<button type="button" class="btn-v-play" data-idx="' + i + '">▶</button>' +
-                        '<button type="button" class="btn-v-del" data-idx="' + i + '">삭제</button>' +
-                        '</span>' +
-                        '</li>';
-                }
-                voiceList.innerHTML = html;
-
-                var playBtns = voiceList.getElementsByClassName('btn-v-play');
-                for (var p = 0; p < playBtns.length; p++) {
-                    playBtns[p].addEventListener('click', function () {
-                        var idx = parseInt(this.getAttribute('data-idx'), 10);
-                        var item = voiceItems[idx];
-                        if (!item) return;
-                        if (dataConn && dataConn.open && item.dataUrl) {
-                            try {
-                                dataConn.send({ type: 'PLAY_VOICE', name: item.name, dataUrl: item.dataUrl });
-                                showNotice('📡 집폰 스피커로 "' + item.name + '" 재생을 전송했어요!');
-                            } catch (e) {}
-                        }
-                        voicePlayer.src = item.url;
-                        voicePlayer.style.display = 'block';
-                        try { voicePlayer.play(); } catch (e) {}
-                    });
-                }
-
-                var delBtns = voiceList.getElementsByClassName('btn-v-del');
-                for (var d = 0; d < delBtns.length; d++) {
-                    delBtns[d].addEventListener('click', function () {
-                        var idx = parseInt(this.getAttribute('data-idx'), 10);
-                        var removed = voiceItems.splice(idx, 1)[0];
-                        if (removed && removed.url) {
-                            try { URL.revokeObjectURL(removed.url); } catch (e) {}
-                        }
-                        if (voiceItems.length === 0) chkAutoUseVoice.checked = false;
-                        renderVoiceList();
-                    });
-                }
-            }
-
-            voiceFileInput.addEventListener('change', function (e) {
-                var files = e.target.files;
-                if (!files || files.length === 0) return;
-                for (var i = 0; i < files.length; i++) {
-                    (function (file, idx) {
-                        var url = URL.createObjectURL(file);
-                        var reader = new FileReader();
-                        reader.onload = function (ev) {
-                            voiceItems.push({
-                                id: 'v_' + new Date().getTime() + '_' + idx,
-                                name: file.name,
-                                url: url,
-                                dataUrl: ev.target.result
-                            });
-                            chkAutoUseVoice.checked = true;
-                            renderVoiceList();
-                        };
-                        reader.readAsDataURL(file);
-                    })(files[i], i);
-                }
-                voiceFileInput.value = '';
-                showNotice('보호자 목소리 ' + files.length + '개를 추가하는 중입니다!');
-            });
-
-            function formatRecordTime(sec) {
-                var m = Math.floor(sec / 60);
-                var s = sec % 60;
-                return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-            }
-
-            function stopVoiceRecordingUI() {
-                if (recordInterval) {
-                    clearInterval(recordInterval);
-                    recordInterval = null;
-                }
-                recordSeconds = 0;
-                btnRecordVoice.innerHTML = '● 직접 녹음하기';
-                btnRecordVoice.style.background = '';
-                btnRecordVoice.style.color = '';
-                recordTimer.className = 'badge';
-                recordTimer.innerHTML = '00:00';
-            }
-
-            function toggleVoiceRecording() {
-                if (mediaRecorder && mediaRecorder.state === 'recording') {
-                    mediaRecorder.stop();
-                    return;
-                }
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.MediaRecorder === 'undefined') {
-                    showNotice('이 브라우저는 직접 녹음을 지원하지 않습니다. 아래 파일 선택으로 녹음본을 등록해 주세요.');
-                    return;
-                }
-                navigator.mediaDevices.getUserMedia({ audio: true })
-                    .then(function (stream) {
-                        recordStream = stream;
-                        recordChunks = [];
-                        try {
-                            mediaRecorder = new MediaRecorder(stream);
-                        } catch (e) {
-                            showNotice('녹음 기능을 시작할 수 없습니다. 파일 선택을 이용해 주세요.');
-                            return;
-                        }
-                        mediaRecorder.ondataavailable = function (ev) {
-                            if (ev.data && ev.data.size > 0) recordChunks.push(ev.data);
-                        };
-                        mediaRecorder.onstop = function () {
-                            var blobType = (mediaRecorder && mediaRecorder.mimeType) ? mediaRecorder.mimeType : 'audio/webm';
-                            var blob = new Blob(recordChunks, { type: blobType });
-                            var url = URL.createObjectURL(blob);
-                            var label = '직접 녹음 #' + (voiceItems.length + 1);
-                            var reader = new FileReader();
-                            reader.onload = function (ev) {
-                                voiceItems.push({
-                                    id: 'rec_' + new Date().getTime(),
-                                    name: label,
-                                    url: url,
-                                    dataUrl: ev.target.result
-                                });
-                                chkAutoUseVoice.checked = true;
-                                renderVoiceList();
-                                showNotice(label + '이(가) 목록에 추가되었습니다! 🎙️');
-                            };
-                            reader.readAsDataURL(blob);
-
-                            if (recordStream) {
-                                var tracks = recordStream.getTracks();
-                                for (var i = 0; i < tracks.length; i++) tracks[i].stop();
-                                recordStream = null;
-                            }
-                            stopVoiceRecordingUI();
-                        };
-                        mediaRecorder.start();
-                        recordSeconds = 0;
-                        btnRecordVoice.innerHTML = '■ 녹음 정지 및 저장';
-                        btnRecordVoice.style.background = '#FFB27A';
-                        btnRecordVoice.style.color = '#3A3238';
-                        recordTimer.className = 'badge alert';
-                        recordTimer.innerHTML = '00:00';
-                        recordInterval = setInterval(function () {
-                            recordSeconds++;
-                            recordTimer.innerHTML = formatRecordTime(recordSeconds);
-                        }, 1000);
-                        showNotice('녹음 중입니다. 다 말하면 [녹음 정지 및 저장]을 눌러 주세요.');
-                    })
-                    .catch(function () {
-                        showNotice('마이크 권한을 허용해 주세요.');
-                    });
-            }
-
-            if (btnRecordVoice) btnRecordVoice.addEventListener('click', toggleVoiceRecording);
-
-            function openPetModal(petToEdit) {
-                deleteConfirmBox.style.display = 'none';
-                if (petToEdit) {
-                    editingPetId = petToEdit.id;
-                    modalTitle.innerHTML = '✏️ 반려동물 정보 편집';
-                    modalDesc.innerHTML = '이름, 종류, 사진을 수정하거나 삭제할 수 있어요.';
-                    newPetName.value = petToEdit.name;
-                    newPetSpecies = petToEdit.species;
-                    btnConfirmAdd.innerHTML = '저장하기';
-                    btnModalPhoto.style.display = 'block';
-                    btnDeletePet.style.display = 'block';
-                } else {
-                    editingPetId = null;
-                    modalTitle.innerHTML = '🐾 새 반려동물 추가';
-                    modalDesc.innerHTML = '이름과 종류를 입력하면 상단 프로필에 바로 추가돼요.';
-                    newPetName.value = '';
-                    newPetSpecies = 'cat';
-                    btnConfirmAdd.innerHTML = '추가하기';
-                    btnModalPhoto.style.display = 'none';
-                    btnDeletePet.style.display = 'none';
-                }
-                var sBtns = newPetTypeGroup.getElementsByTagName('button');
-                for (var i = 0; i < sBtns.length; i++) {
-                    sBtns[i].className = sBtns[i].getAttribute('data-species') === newPetSpecies ? 'btn-pill active' : 'btn-pill';
-                }
-                addModal.style.display = 'block';
-            }
-
-            btnEmptyAdd.addEventListener('click', function () { openPetModal(null); });
-            btnEditPet.addEventListener('click', function () {
-                for (var i = 0; i < pets.length; i++) {
-                    if (pets[i].id === selectedProfileId) {
-                        openPetModal(pets[i]);
-                        return;
-                    }
-                }
-            });
-            btnModalPhoto.addEventListener('click', function () { petPhotoInput.click(); });
-            petAvatar.addEventListener('click', function () { petPhotoInput.click(); });
-            btnChangePhoto.addEventListener('click', function () { petPhotoInput.click(); });
-            petPhotoInput.addEventListener('change', function (e) {
-                var file = e.target.files && e.target.files[0];
-                if (!file) return;
-                var reader = new FileReader();
-                reader.onload = function (ev) {
-                    var dataUrl = ev.target.result;
-                    if (selectedProfileId === 'all') {
-                        allPhotoData = dataUrl;
-                    } else {
-                        for (var i = 0; i < pets.length; i++) {
-                            if (pets[i].id === selectedProfileId) {
-                                pets[i].photo = dataUrl;
-                                break;
-                            }
-                        }
-                    }
-                    saveState();
-                    updateSummaryCard();
-                    showNotice('반려동물 사진이 저장되었습니다! 📸');
-                };
-                reader.readAsDataURL(file);
-            });
-
-            var speciesBtns = newPetTypeGroup.getElementsByTagName('button');
-            for (var m = 0; m < speciesBtns.length; m++) {
-                speciesBtns[m].addEventListener('click', function () {
-                    newPetSpecies = this.getAttribute('data-species');
-                    for (var n = 0; n < speciesBtns.length; n++) speciesBtns[n].className = 'btn-pill';
-                    this.className = 'btn-pill active';
-                });
-            }
-
-            btnCancelAdd.addEventListener('click', function () { addModal.style.display = 'none'; });
-            btnConfirmAdd.addEventListener('click', function () {
-                var name = newPetName.value.replace(/^\s+|\s+$/g, '');
-                if (!name) {
-                    showNotice('반려동물 이름을 입력해 주세요.');
-                    return;
-                }
-                var descText = newPetSpecies === 'cat' ? '고양이 모드 · 추천: 부드러운 골골송' : '강아지 모드 · 추천: 편안한 백색소음';
-                if (editingPetId) {
-                    for (var i = 0; i < pets.length; i++) {
-                        if (pets[i].id === editingPetId) {
-                            pets[i].name = name;
-                            pets[i].species = newPetSpecies;
-                            pets[i].sound = newPetSpecies;
-                            pets[i].desc = descText;
-                            break;
-                        }
-                    }
-                    showNotice(name + ' 정보가 수정되었습니다! ✏️');
-                } else {
-                    var newId = 'pet_' + new Date().getTime();
-                    pets.push({
-                        id: newId,
-                        name: name,
-                        species: newPetSpecies,
-                        peace: 98,
-                        desc: descText,
-                        sound: newPetSpecies,
-                        photo: ''
-                    });
-                    selectedProfileId = newId;
-                    showNotice(name + ' 프로필이 추가되었습니다! 🐾');
-                }
-                saveState();
-                addModal.style.display = 'none';
-                renderProfiles();
-            });
-
-            btnDeletePet.addEventListener('click', function () { deleteConfirmBox.style.display = 'block'; });
-            btnCancelDelete.addEventListener('click', function () { deleteConfirmBox.style.display = 'none'; });
-            btnConfirmDelete.addEventListener('click', function () {
-                if (!editingPetId) return;
-                for (var i = 0; i < pets.length; i++) {
-                    if (pets[i].id === editingPetId) {
-                        pets.splice(i, 1);
-                        break;
-                    }
-                }
-                selectedProfileId = pets.length >= 2 ? 'all' : (pets.length === 1 ? pets[0].id : null);
-                saveState();
-                deleteConfirmBox.style.display = 'none';
-                addModal.style.display = 'none';
-                renderProfiles();
-                showNotice('반려동물 프로필이 삭제되었습니다.');
-            });
-
-            tabHome.addEventListener('click', function () { switchTab('home'); });
-            tabMonitor.addEventListener('click', function () { switchTab('monitor'); });
-            tabSound.addEventListener('click', function () { switchTab('sound'); });
-
-            quickMonitor.addEventListener('click', function () { goToSection('monitor', monitorCard); });
-            quickSound.addEventListener('click', function () { goToSection('sound', soundCard); });
-            quickLog.addEventListener('click', function () { goToSection('monitor', logCard); });
-
-            btnWakeLock.addEventListener('click', toggleWakeLock);
-
-            btnToggleMonitor.addEventListener('click', function () {
-                if (currentDeviceRole === 'away') {
-                    goToSection('sound', soundCard);
-                    return;
-                }
-                ensureAudioCtx();
-                if (!isMonitoring) {
-                    isMonitoring = true;
-                    btnToggleMonitor.innerHTML = '모니터링 정지하기';
-                    btnToggleMonitor.className = 'btn-main running';
-                    homeStatusBadge.className = 'badge ok';
-                    homeStatusBadge.innerHTML = '모니터링 중';
-                    startPetCam();
-                    startMic();
-                    if (!peer) startReceiverMode();
-                } else {
-                    isMonitoring = false;
-                    btnToggleMonitor.innerHTML = '모니터링 시작하기';
-                    btnToggleMonitor.className = 'btn-main';
-                    homeStatusBadge.className = 'badge ok';
-                    homeStatusBadge.innerHTML = '평온해요';
-                    stopPetCam();
-                    petCamCard.style.display = 'none';
-                    stopMic();
-                }
-            });
-
-            soundThreshold.addEventListener('input', function () {
-                soundThreshText.innerHTML = soundThreshold.value;
-                soundThreshLine.style.left = soundThreshold.value + '%';
-            });
-
-            var durBtns = durationGroup.getElementsByTagName('button');
-            for (var i = 0; i < durBtns.length; i++) {
-                durBtns[i].addEventListener('click', function () {
-                    requiredDurationSec = parseInt(this.getAttribute('data-sec'), 10);
-                    filterBadge.innerHTML = requiredDurationSec + '초 이상';
-                    for (var j = 0; j < durBtns.length; j++) durBtns[j].className = 'btn-pill';
-                    this.className = 'btn-pill active';
-                });
-            }
-
-            btnTestShort.addEventListener('click', function () { runSoundSimulation(1.0, '짧은 장난 소리'); });
-            btnTestLong.addEventListener('click', function () { runSoundSimulation(3.5, '지속 울음/다툼'); });
-
-            var sndBtns = soundTypeGroup.getElementsByTagName('button');
-            for (var k = 0; k < sndBtns.length; k++) {
-                sndBtns[k].addEventListener('click', function () {
-                    selectSoundType(this.getAttribute('data-type'));
-                });
-            }
-
-            btnPlayCalming.addEventListener('click', function () {
-                if (currentDeviceRole === 'away' && dataConn && dataConn.open) {
-                    try {
-                        dataConn.send({ type: 'PLAY_CALMING', soundType: selectedSoundType });
-                        soundPlayingBadge.className = 'badge ok';
-                        soundPlayingBadge.innerHTML = '집폰 재생 요청됨';
-                        showNotice('📡 집폰에서 ' + getSoundLabel(selectedSoundType) + '을(를) 재생합니다!');
-                    } catch (e) {}
-                } else {
-                    playCalmingSound(0);
-                }
-            });
-
-            btnStopCalming.addEventListener('click', function () {
-                if (currentDeviceRole === 'away' && dataConn && dataConn.open) {
-                    try {
-                        dataConn.send({ type: 'STOP_CALMING' });
-                        soundPlayingBadge.className = 'badge';
-                        soundPlayingBadge.innerHTML = '정지됨';
-                        showNotice('📡 집폰의 진정 사운드 정지를 요청했어요.');
-                    } catch (e) {}
-                }
-                stopCalmingSound();
-            });
-
-            btnClearLog.addEventListener('click', function () {
-                logs = [];
-                alertCount = 0;
-                lastDetectedTime = '없음';
-                statLastTime.innerHTML = '없음';
-                statAlerts.innerHTML = '0회';
-                renderLogs();
-            });
 
             function getSoundLabel(type) {
                 if (type === 'cat') return '골골송';
@@ -2455,7 +1317,6 @@
                     var purrGain = ctx.createGain();
                     purrGain.gain.setValueAtTime(0.28, now);
                     purrGain.connect(master);
-
                     var purrOscs = [
                         { type: 'sawtooth', freq: 26 },
                         { type: 'triangle', freq: 52 },
@@ -2465,7 +1326,6 @@
                     purrFilter.type = 'lowpass';
                     purrFilter.frequency.setValueAtTime(180, now);
                     purrFilter.connect(purrGain);
-
                     for (var p = 0; p < purrOscs.length; p++) {
                         var po = ctx.createOscillator();
                         po.type = purrOscs[p].type;
@@ -2474,7 +1334,6 @@
                         po.start(now);
                         nodes.push(po);
                     }
-
                     var breathLfo = ctx.createOscillator();
                     var breathDepth = ctx.createGain();
                     breathLfo.type = 'sine';
@@ -2484,7 +1343,6 @@
                     breathDepth.connect(purrGain.gain);
                     breathLfo.start(now);
                     nodes.push(breathLfo);
-
                     soundPlayingBadge.innerHTML = '골골송 재생 중';
                 } else if (selectedSoundType === 'dog') {
                     var bufSize = ctx.sampleRate * 2;
@@ -2501,14 +1359,11 @@
                     var noise = ctx.createBufferSource();
                     noise.buffer = buf;
                     noise.loop = true;
-
                     var filter = ctx.createBiquadFilter();
                     filter.type = 'lowpass';
                     filter.frequency.setValueAtTime(1200, now);
-
                     var noiseGain = ctx.createGain();
                     noiseGain.gain.setValueAtTime(0.5, now);
-
                     noise.connect(filter);
                     filter.connect(noiseGain);
                     noiseGain.connect(master);
@@ -2529,11 +1384,8 @@
                 }
                 calmingNodes = nodes;
                 soundPlayingBadge.className = 'badge ok';
-
                 if (autoStopSec) {
-                    setTimeout(function () {
-                        stopCalmingSound();
-                    }, autoStopSec * 1000);
+                    setTimeout(function () { stopCalmingSound(); }, autoStopSec * 1000);
                 }
             }
 
@@ -2562,33 +1414,6 @@
                 logList.innerHTML = html;
             }
 
-            function loadState() {
-                try {
-                    var raw = window.localStorage.getItem(STORAGE_KEY);
-                    if (raw) {
-                        var parsed = JSON.parse(raw);
-                        if (parsed && parsed.pets && parsed.pets.length > 0) {
-                            pets = parsed.pets;
-                            allPhotoData = parsed.allPhotoData || '';
-                            selectedProfileId = pets.length >= 2 ? 'all' : pets[0].id;
-                            return;
-                        }
-                    }
-                } catch (e) {}
-                pets = [];
-                selectedProfileId = null;
-            }
-
-            function saveState(skipSync) {
-                try {
-                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                        pets: pets,
-                        allPhotoData: allPhotoData
-                    }));
-                } catch (e) {}
-                if (!skipSync) sendPetsSync();
-            }
-
             function renderProfiles() {
                 var html = '';
                 if (pets.length >= 2) {
@@ -2606,10 +1431,7 @@
                 for (var j = 0; j < chips.length; j++) {
                     chips[j].addEventListener('click', function () {
                         var id = this.getAttribute('data-id');
-                        if (id === 'add') {
-                            openPetModal(null);
-                            return;
-                        }
+                        if (id === 'add') { openPetModal(null); return; }
                         selectedProfileId = id;
                         renderProfiles();
                     });
@@ -2627,43 +1449,909 @@
                 }
                 emptyPetState.style.display = 'none';
                 activePetContent.style.display = 'block';
+
                 if (pets.length === 1 && selectedProfileId === 'all') {
                     selectedProfileId = pets[0].id;
                 }
                 if (selectedProfileId === 'all' && pets.length >= 2) {
-                    if (allPhotoData) {
-                        petAvatar.innerHTML = '<img src="' + allPhotoData + '" alt="대표 사진">';
-                    } else {
-                        petAvatar.innerHTML = '🏡';
-                    }
+                    var sumPeace = 0;
+                    for (var i = 0; i < pets.length; i++) sumPeace += pets[i].peace;
+                    var avgPeace = Math.round(sumPeace / pets.length);
+                    petAvatar.innerHTML = allPhotoData ? '<img src="' + allPhotoData + '" alt="대표 사진">' : '🏡';
                     petNameDisplay.innerHTML = '전체 보기 (' + pets.length + '마리)';
                     petDescDisplay.innerHTML = '추천: 공통 힐링 멜로디로 함께 진정시켜요';
                     btnEditPet.style.display = 'none';
+                    statPeace.innerHTML = avgPeace + '점';
                     statSound.innerHTML = getSoundLabel('melody');
                     selectSoundType('melody');
                 } else {
                     for (var j = 0; j < pets.length; j++) {
                         if (pets[j].id === selectedProfileId) {
                             var pet = pets[j];
-                            if (pet.photo) {
-                                petAvatar.innerHTML = '<img src="' + pet.photo + '" alt="' + pet.name + '">';
-                            } else {
-                                petAvatar.innerHTML = pet.species === 'cat' ? '🐱' : '🐶';
-                            }
+                            petAvatar.innerHTML = pet.photo ? '<img src="' + pet.photo + '" alt="' + pet.name + '">' : (pet.species === 'cat' ? '🐱' : '🐶');
                             petNameDisplay.innerHTML = pet.name;
-                            petDescDisplay.innerHTML = pet.desc || '';
+                            petDescDisplay.innerHTML = pet.desc;
                             btnEditPet.style.display = 'inline-block';
+                            statPeace.innerHTML = pet.peace + '점';
                             statSound.innerHTML = getSoundLabel(pet.sound);
                             selectSoundType(pet.sound);
                             break;
                         }
                     }
                 }
-                statLastTime.innerHTML = lastDetectedTime;
                 statAlerts.innerHTML = alertCount + '회';
                 homeStatusBadge.className = 'badge ok';
-                homeStatusBadge.innerHTML = isMonitoring ? '모니터링 중' : '평온해요';
+                homeStatusBadge.innerHTML = currentDeviceRole === 'away' ? '외출폰 모드' : (isMonitoring ? '모니터링 중' : '평온해요');
             }
+
+            function openPetModal(petToEdit) {
+                deleteConfirmBox.style.display = 'none';
+                if (petToEdit) {
+                    editingPetId = petToEdit.id;
+                    modalTitle.innerHTML = '✏️ 반려동물 정보 편집';
+                    modalDesc.innerHTML = '이름, 종류, 사진을 수정하거나 삭제할 수 있어요.';
+                    newPetName.value = petToEdit.name;
+                    newPetSpecies = petToEdit.species;
+                    btnConfirmAdd.innerHTML = '저장하기';
+                    btnModalPhoto.style.display = 'block';
+                    btnDeletePet.style.display = 'block';
+                } else {
+                    editingPetId = null;
+                    modalTitle.innerHTML = '🐾 새 반려동물 추가';
+                    modalDesc.innerHTML = '이름과 종류를 입력하면 상단 프로필에 바로 추가돼요.';
+                    newPetName.value = '';
+                    newPetSpecies = 'cat';
+                    btnConfirmAdd.innerHTML = '추가하기';
+                    btnModalPhoto.style.display = 'none';
+                    btnDeletePet.style.display = 'none';
+                }
+                var sBtns = newPetTypeGroup.getElementsByTagName('button');
+                for (var i = 0; i < sBtns.length; i++) {
+                    sBtns[i].className = sBtns[i].getAttribute('data-species') === newPetSpecies ? 'btn-pill active' : 'btn-pill';
+                }
+                addModal.style.display = 'block';
+            }
+
+            function pickVoiceItem() {
+                if (voiceItems.length === 0) return null;
+                if (voiceItems.length === 1) { lastVoiceIdx = 0; return voiceItems[0]; }
+                if (chkRandomVoice && chkRandomVoice.checked) {
+                    var idx = Math.floor(Math.random() * voiceItems.length);
+                    if (idx === lastVoiceIdx) idx = (idx + 1) % voiceItems.length;
+                    lastVoiceIdx = idx;
+                    return voiceItems[idx];
+                }
+                lastVoiceIdx = (lastVoiceIdx + 1) % voiceItems.length;
+                return voiceItems[lastVoiceIdx];
+            }
+
+            function renderVoiceList() {
+                voiceBadge.innerHTML = voiceItems.length + '개 등록됨';
+                voiceBadge.className = voiceItems.length > 0 ? 'badge ok' : 'badge';
+                if (voiceItems.length === 0) {
+                    voiceList.innerHTML = '';
+                    voicePlayer.style.display = 'none';
+                    return;
+                }
+                var html = '';
+                for (var i = 0; i < voiceItems.length; i++) {
+                    var v = voiceItems[i];
+                    html += '<li class="voice-item">' +
+                        '<span class="voice-item-name" title="' + v.name + '">🎵 ' + v.name + '</span>' +
+                        '<span class="voice-item-actions">' +
+                        '<button type="button" class="btn-v-play" data-idx="' + i + '">▶</button>' +
+                        '<button type="button" class="btn-v-del" data-idx="' + i + '">삭제</button>' +
+                        '</span></li>';
+                }
+                voiceList.innerHTML = html;
+
+                var playBtns = voiceList.getElementsByClassName('btn-v-play');
+                for (var p = 0; p < playBtns.length; p++) {
+                    playBtns[p].addEventListener('click', function () {
+                        var idx = parseInt(this.getAttribute('data-idx'), 10);
+                        var item = voiceItems[idx];
+                        if (!item) return;
+                        if (currentDeviceRole === 'away' && dataConn && dataConn.open && item.dataUrl) {
+                            try {
+                                dataConn.send({ type: 'PLAY_VOICE', name: item.name, dataUrl: item.dataUrl });
+                                showNotice('🔊 집폰 스피커로 "' + item.name + '" 목소리를 보냈습니다!');
+                            } catch (e) {}
+                            return;
+                        }
+                        voicePlayer.src = item.url;
+                        voicePlayer.style.display = 'block';
+                        try { voicePlayer.play(); } catch (e) {}
+                    });
+                }
+
+                var delBtns = voiceList.getElementsByClassName('btn-v-del');
+                for (var d = 0; d < delBtns.length; d++) {
+                    delBtns[d].addEventListener('click', function () {
+                        var idx = parseInt(this.getAttribute('data-idx'), 10);
+                        var removed = voiceItems.splice(idx, 1)[0];
+                        if (removed && removed.url) {
+                            try { URL.revokeObjectURL(removed.url); } catch (e) {}
+                        }
+                        if (voiceItems.length === 0) chkAutoUseVoice.checked = false;
+                        renderVoiceList();
+                    });
+                }
+            }
+
+            function processSoundLevel(level, sourceLabel) {
+                var thresh = parseInt(soundThreshold.value, 10);
+                soundLevelText.innerHTML = level + ' / 100';
+                soundFill.style.width = level + '%';
+                soundFill.className = level >= thresh ? 'meter-fill danger' : 'meter-fill';
+
+                var nowMs = new Date().getTime();
+                if (level >= thresh) {
+                    if (highSoundStartMs === 0) highSoundStartMs = nowMs;
+                    var elapsedSec = (nowMs - highSoundStartMs) / 1000;
+                    var pct = Math.min(100, Math.round((elapsedSec / requiredDurationSec) * 100));
+                    holdBarFill.style.width = pct + '%';
+                    if (holdStatusText) {
+                        holdStatusText.innerHTML = '감지 유지 중 (' + elapsedSec.toFixed(1) + '초 / ' + requiredDurationSec + '초)';
+                    }
+                    if (elapsedSec >= requiredDurationSec && (nowMs - lastTriggerMs) > COOLDOWN_MS) {
+                        lastTriggerMs = nowMs;
+                        highSoundStartMs = 0;
+                        alertCount++;
+                        statAlerts.innerHTML = alertCount + '회';
+                        if (chkAutoUseVoice && chkAutoUseVoice.checked && voiceItems.length > 0) {
+                            var picked = pickVoiceItem();
+                            if (picked) {
+                                playRemoteVoiceAuto(picked.dataUrl || picked.url);
+                                addLog(sourceLabel, requiredDurationSec + '초 이상 지속', '목소리: ' + picked.name);
+                            }
+                        } else {
+                            playCalmingSound(8);
+                            addLog(sourceLabel, requiredDurationSec + '초 이상 지속', getSoundLabel(selectedSoundType) + ' 재생');
+                        }
+                        showNotice('⚠️ ' + sourceLabel + ' 감지! 진정 사운드를 자동 재생합니다.');
+                    }
+                } else {
+                    highSoundStartMs = 0;
+                    holdBarFill.style.width = '0%';
+                    if (holdStatusText) holdStatusText.innerHTML = '대기 중';
+                }
+            }
+
+            function runSoundSimulation(durationSec, label) {
+                if (simTimer) clearInterval(simTimer);
+                var startMs = new Date().getTime();
+                var targetLevel = Math.min(100, parseInt(soundThreshold.value, 10) + 18);
+                simTimer = setInterval(function () {
+                    var elapsed = (new Date().getTime() - startMs) / 1000;
+                    if (elapsed >= durationSec) {
+                        clearInterval(simTimer);
+                        simTimer = null;
+                        processSoundLevel(10, label);
+                    } else {
+                        processSoundLevel(targetLevel, label);
+                    }
+                }, 150);
+            }
+
+            function startMic() {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showNotice('이 브라우저는 실시간 마이크 감지를 지원하지 않습니다.');
+                    return;
+                }
+                stopMic();
+                var ctx = ensureAudioCtx();
+                if (!ctx) return;
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(function (stream) {
+                        micStream = stream;
+                        isMicMuted = false;
+                        if (btnToggleMic) btnToggleMic.innerHTML = '마이크 끄기';
+                        var source = ctx.createMediaStreamSource(stream);
+                        micAnalyser = ctx.createAnalyser();
+                        micAnalyser.fftSize = 256;
+                        source.connect(micAnalyser);
+                        micData = new Uint8Array(micAnalyser.frequencyBinCount);
+                        micTimer = setInterval(function () {
+                            if (!micAnalyser || !micData || isMicMuted) return;
+                            micAnalyser.getByteTimeDomainData(micData);
+                            var sum = 0;
+                            for (var i = 0; i < micData.length; i++) {
+                                var v = (micData[i] - 128) / 128;
+                                sum += v * v;
+                            }
+                            var rms = Math.sqrt(sum / micData.length);
+                            processSoundLevel(Math.min(100, Math.round(rms * 250)), '실시간 마이크');
+                        }, 150);
+                    })
+                    .catch(function () {
+                        showNotice('소리 감지를 위해 마이크 권한을 허용해 주세요.');
+                    });
+            }
+
+            function stopMic() {
+                if (micTimer) { clearInterval(micTimer); micTimer = null; }
+                if (micStream) {
+                    var tracks = micStream.getTracks();
+                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                    micStream = null;
+                }
+                highSoundStartMs = 0;
+                soundFill.style.width = '0%';
+                holdBarFill.style.width = '0%';
+                soundLevelText.innerHTML = '0 / 100';
+            }
+
+            function sendCamStreamToViewer(viewerId) {
+                if (!peer || !viewerId || !camStream) return;
+                try {
+                    currentCall = peer.call(viewerId, camStream);
+                } catch (e) {}
+            }
+
+            function startPetCam(callback) {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showNotice('이 브라우저는 카메라 기능을 지원하지 않습니다.');
+                    return;
+                }
+                stopPetCam();
+                petCamCard.style.display = 'block';
+                petCamBadge.className = 'badge warn';
+                petCamBadge.innerHTML = '카메라 켜는 중...';
+                navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: currentFacingMode },
+                    audio: false
+                })
+                    .then(function (stream) {
+                        camStream = stream;
+                        localCamVideo.srcObject = stream;
+                        try { localCamVideo.play(); } catch (e) {}
+                        isCamActive = true;
+                        petCamBadge.className = 'badge ok';
+                        petCamBadge.innerHTML = '펫캠 실행 중';
+                        if (btnToggleCam) btnToggleCam.innerHTML = '카메라 끄기';
+                        if (callback) callback(stream);
+                    })
+                    .catch(function () {
+                        petCamBadge.className = 'badge alert';
+                        petCamBadge.innerHTML = '권한 필요';
+                        if (btnToggleCam) btnToggleCam.innerHTML = '카메라 켜기';
+                        isCamActive = false;
+                        showNotice('펫캠을 사용하려면 카메라 권한을 허용해 주세요.');
+                    });
+            }
+
+            function stopPetCam() {
+                if (camStream) {
+                    var tracks = camStream.getTracks();
+                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                    camStream = null;
+                }
+                if (localCamVideo) localCamVideo.srcObject = null;
+                isCamActive = false;
+                if (petCamBadge) {
+                    petCamBadge.className = 'badge';
+                    petCamBadge.innerHTML = '꺼짐';
+                }
+                if (btnToggleCam) btnToggleCam.innerHTML = '카메라 켜기';
+            }
+
+            function clearIntercomTimeout() {
+                if (intercomTimeout) { clearTimeout(intercomTimeout); intercomTimeout = null; }
+            }
+
+            function setDeviceRoleUI(role) {
+                currentDeviceRole = role;
+                if (role === 'home') {
+                    roleBanner.style.display = 'block';
+                    roleBanner.style.background = '#E5F6EC';
+                    roleBanner.style.color = '#267B4E';
+                    roleBanner.innerHTML = '🏠 현재 기기: 홈캠(집폰) 모드';
+                    intercomGuideText.innerHTML = '외출폰에서 아래 코드를 입력하면 <b>이 기기의 카메라 영상</b>이 전송되고 목소리가 스피커로 자동 재생돼요.';
+                    receiverPanel.style.display = 'block';
+                    callerPanel.style.display = 'none';
+                    remoteVideo.style.display = 'none';
+                    remoteVideoHint.style.display = 'none';
+                    callerControlGroup.style.display = 'none';
+                    btnToggleMonitor.innerHTML = '모니터링 정지하기';
+                    btnToggleMonitor.className = 'btn-main running';
+                } else if (role === 'away') {
+                    roleBanner.style.display = 'block';
+                    roleBanner.style.background = '#FFF6D6';
+                    roleBanner.style.color = '#7A5C00';
+                    roleBanner.innerHTML = '📱 현재 기기: 외출폰(원격 보기) 모드';
+                    intercomGuideText.innerHTML = '집폰 코드를 입력한 뒤 <b>[📹 캠만 보기]</b> 또는 <b>[🎙️ 말하기 켜기]</b>를 누르세요.';
+                    receiverPanel.style.display = 'none';
+                    callerPanel.style.display = 'block';
+                    btnStopCaller.style.display = 'block';
+                    petCamCard.style.display = 'none';
+                    btnToggleMonitor.innerHTML = '📱 외출폰 모드 (영상 확인하기)';
+                    btnToggleMonitor.className = 'btn-main';
+                } else {
+                    roleBanner.style.display = 'none';
+                    intercomGuideText.innerHTML = '맨 위에서 <b>[🏠 집에 둘게요]</b> 또는 <b>[📱 밖에서 볼게요]</b>를 누르면 간편하게 시작할 수 있어요.';
+                    receiverPanel.style.display = 'block';
+                    callerPanel.style.display = 'block';
+                    callerControlGroup.style.display = 'none';
+                    btnStopCaller.style.display = 'none';
+                    remoteVideo.style.display = 'none';
+                    remoteVideoHint.style.display = 'none';
+                    btnToggleMonitor.innerHTML = '모니터링 시작하기';
+                    btnToggleMonitor.className = 'btn-main';
+                }
+            }
+
+            function stopIntercom() {
+                clearIntercomTimeout();
+                if (currentCall) { try { currentCall.close(); } catch (e) {} currentCall = null; }
+                if (voiceCall) { try { voiceCall.close(); } catch (e) {} voiceCall = null; }
+                if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
+                if (intercomStream) {
+                    var tracks = intercomStream.getTracks();
+                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                    intercomStream = null;
+                }
+                if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+                isCallerMicOn = false;
+                isCallerCamVisible = true;
+                lastViewerId = null;
+                receiverCodeBox.style.display = 'none';
+                if (camShareCodeBox) camShareCodeBox.style.display = 'none';
+                remoteVideo.srcObject = null;
+                intercomBadge.className = 'badge';
+                intercomBadge.innerHTML = '대기 중';
+                btnStartReceiver.disabled = false;
+                btnCallCamOnly.disabled = false;
+                btnCallReceiver.disabled = false;
+                if (btnToggleCallerMic) btnToggleCallerMic.innerHTML = '🎙️ 내 마이크 켜기';
+                if (btnToggleCallerCam) btnToggleCallerCam.innerHTML = '📹 영상 끄기';
+                setDeviceRoleUI(null);
+            }
+
+            function bindDataConnection(conn) {
+                dataConn = conn;
+                dataConn.on('open', function () {
+                    sendPetsSync();
+                });
+                dataConn.on('data', function (msg) {
+                    if (!msg) return;
+                    if (msg.type === 'SYNC_PETS' && msg.pets) {
+                        pets = msg.pets;
+                        if (typeof msg.allPhotoData === 'string') allPhotoData = msg.allPhotoData;
+                        selectedProfileId = pets.length === 0 ? null : (pets.length === 1 ? pets[0].id : (selectedProfileId || 'all'));
+                        saveState(true);
+                        renderProfiles();
+                    } else if (msg.type === 'SEND_CAM_TO_ME' && msg.viewerId) {
+                        lastViewerId = msg.viewerId;
+                        if (camStream) {
+                            sendCamStreamToViewer(msg.viewerId);
+                        } else {
+                            startPetCam(function () { sendCamStreamToViewer(msg.viewerId); });
+                        }
+                        intercomBadge.className = 'badge ok';
+                        intercomBadge.innerHTML = '외출폰 영상 전송 중';
+                    } else if (msg.type === 'SWITCH_CAM') {
+                        currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+                        var viewer = msg.viewerId || lastViewerId;
+                        startPetCam(function () {
+                            if (viewer) sendCamStreamToViewer(viewer);
+                        });
+                        showNotice('🔄 외출폰 요청으로 전/후면 카메라를 전환했습니다.');
+                    } else if (msg.type === 'PLAY_CALMING') {
+                        if (msg.soundType) selectSoundType(msg.soundType);
+                        playCalmingSound(0);
+                        addLog('원격 사운드', getSoundLabel(selectedSoundType), '집폰 스피커 재생');
+                        showNotice('🎵 외출폰 요청으로 ' + getSoundLabel(selectedSoundType) + '을(를) 재생합니다!');
+                    } else if (msg.type === 'STOP_CALMING') {
+                        stopCalmingSound();
+                    } else if (msg.type === 'PLAY_VOICE' && msg.dataUrl) {
+                        playRemoteVoiceAuto(msg.dataUrl);
+                        addLog('원격 목소리', msg.name || '보호자 목소리', '집폰 스피커 자동 재생');
+                        showNotice('🔊 외출폰에서 보낸 목소리(' + (msg.name || '') + ')를 재생합니다!');
+                    }
+                });
+                dataConn.on('close', function () {
+                    dataConn = null;
+                });
+            }
+
+            function startReceiverMode() {
+                if (typeof window.Peer === 'undefined') {
+                    showNotice('실시간 연결 라이브러리(PeerJS)를 불러오지 못했습니다.');
+                    return;
+                }
+                unlockAudioForAutoPlay();
+                stopIntercom();
+                setDeviceRoleUI('home');
+                var code = 'PET' + Math.floor(100 + Math.random() * 900);
+                intercomBadge.className = 'badge warn';
+                intercomBadge.innerHTML = '코드 발급 중...';
+                isMonitoring = true;
+                if (!camStream && !isCamActive) startPetCam();
+                if (!micStream) startMic();
+
+                try {
+                    peer = new Peer(code, PEER_CONFIG);
+                } catch (e) {
+                    showNotice('실시간 수신 모드를 시작할 수 없습니다.');
+                    stopIntercom();
+                    return;
+                }
+                intercomTimeout = setTimeout(function () {
+                    if (intercomBadge.innerHTML === '코드 발급 중...') {
+                        showNotice('서버 응답이 늦어지고 있습니다. 다시 눌러주세요.');
+                        stopIntercom();
+                    }
+                }, 10000);
+                peer.on('open', function (id) {
+                    clearIntercomTimeout();
+                    myPeerCode.innerHTML = id;
+                    receiverCodeBox.style.display = 'block';
+                    if (camPeerCode && camShareCodeBox) {
+                        camPeerCode.innerHTML = id;
+                        camShareCodeBox.style.display = 'block';
+                    }
+                    intercomBadge.className = 'badge ok';
+                    intercomBadge.innerHTML = '홈캠 대기 중';
+                    btnStartReceiver.disabled = true;
+                    showNotice('🏠 홈캠 준비 완료! 외출 폰에 ' + id + ' 코드를 입력하세요.');
+                });
+                peer.on('connection', function (conn) {
+                    bindDataConnection(conn);
+                });
+                peer.on('call', function (call) {
+                    call.answer();
+                    call.on('stream', function (stream) {
+                        remoteAudio.srcObject = stream;
+                        try { remoteAudio.play(); } catch (e) {}
+                        intercomBadge.className = 'badge alert';
+                        intercomBadge.innerHTML = '외출폰 목소리 수신 중';
+                    });
+                });
+                peer.on('error', function () {
+                    showNotice('연결 중 오류가 발생했습니다. 다시 시도해 주세요.');
+                    stopIntercom();
+                });
+            }
+
+            function attachRemoteVideo(stream) {
+                if (!stream) return;
+                remoteVideo.srcObject = stream;
+                if (isCallerCamVisible) {
+                    remoteVideo.style.display = 'block';
+                    remoteVideoHint.style.display = 'block';
+                }
+                try {
+                    var p = remoteVideo.play();
+                    if (p && p.catch) p.catch(function () {});
+                } catch (e) {}
+                intercomBadge.className = 'badge ok';
+                intercomBadge.innerHTML = '📹 영상 수신 중';
+            }
+
+            function enableCallerMic() {
+                if (!peer || !targetPeerCode.value.trim()) return;
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showNotice('이 브라우저는 마이크 기능을 지원하지 않습니다.');
+                    return;
+                }
+                var targetId = targetPeerCode.value.replace(/\s+/g, '').toUpperCase();
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(function (stream) {
+                        intercomStream = stream;
+                        voiceCall = peer.call(targetId, stream);
+                        isCallerMicOn = true;
+                        btnToggleCallerMic.innerHTML = '🎙️ 내 마이크 끄기';
+                        showNotice('🎙️ 무전기 마이크가 켜졌습니다! 말하면 집폰으로 전달됩니다.');
+                    })
+                    .catch(function () {
+                        showNotice('마이크 권한을 허용해 주세요.');
+                    });
+            }
+
+            function startCallerMode(withMic) {
+                var targetId = targetPeerCode.value.replace(/\s+/g, '').toUpperCase();
+                if (!targetId) {
+                    showNotice('집폰에 표시된 코드를 입력해 주세요. (예: PET123)');
+                    return;
+                }
+                if (typeof window.Peer === 'undefined') {
+                    showNotice('실시간 연결 라이브러리(PeerJS)를 불러오지 못했습니다.');
+                    return;
+                }
+                unlockAudioForAutoPlay();
+                stopIntercom();
+                setDeviceRoleUI('away');
+                targetPeerCode.value = targetId;
+                callerControlGroup.style.display = 'flex';
+                intercomBadge.className = 'badge warn';
+                intercomBadge.innerHTML = '집폰 연결 중...';
+
+                peer = new Peer(PEER_CONFIG);
+                intercomTimeout = setTimeout(function () {
+                    if (intercomBadge.innerHTML === '집폰 연결 중...') {
+                        showNotice('연결 시간이 초과되었습니다. 코드와 네트워크를 확인해 주세요.');
+                        stopIntercom();
+                    }
+                }, 10000);
+
+                peer.on('open', function (myId) {
+                    clearIntercomTimeout();
+                    var conn = peer.connect(targetId);
+                    if (conn) {
+                        bindDataConnection(conn);
+                        conn.on('open', function () {
+                            conn.send({ type: 'SEND_CAM_TO_ME', viewerId: myId });
+                        });
+                    }
+                    if (withMic) {
+                        enableCallerMic();
+                    }
+                    showNotice('📱 ' + targetId + ' 집폰에 영상 요청을 보냈습니다!');
+                });
+
+                peer.on('call', function (incomingCall) {
+                    currentCall = incomingCall;
+                    incomingCall.answer();
+                    incomingCall.on('stream', function (remoteStream) {
+                        attachRemoteVideo(remoteStream);
+                    });
+                    if (incomingCall.peerConnection) {
+                        incomingCall.peerConnection.ontrack = function (ev) {
+                            if (ev.streams && ev.streams[0]) {
+                                attachRemoteVideo(ev.streams[0]);
+                            }
+                        };
+                    }
+                });
+
+                peer.on('error', function () {
+                    showNotice('집폰 코드를 찾을 수 없거나 연결에 실패했습니다.');
+                    stopIntercom();
+                });
+            }
+
+            // 이벤트 바인딩
+            btnQuickHomeRole.addEventListener('click', function () {
+                unlockAudioForAutoPlay();
+                switchTab('home');
+                startReceiverMode();
+            });
+            btnQuickAwayRole.addEventListener('click', function () {
+                setDeviceRoleUI('away');
+                goToSection('sound', intercomCard);
+            });
+
+            tabHome.addEventListener('click', function () { switchTab('home'); });
+            tabMonitor.addEventListener('click', function () { switchTab('monitor'); });
+            tabSound.addEventListener('click', function () { switchTab('sound'); });
+
+            quickMonitor.addEventListener('click', function () { goToSection('monitor', monitorCard); });
+            quickSound.addEventListener('click', function () { goToSection('sound', soundCard); });
+            quickLog.addEventListener('click', function () { goToSection('monitor', logCard); });
+
+            btnStartReceiver.addEventListener('click', startReceiverMode);
+            btnCallCamOnly.addEventListener('click', function () { startCallerMode(false); });
+            btnCallReceiver.addEventListener('click', function () { startCallerMode(true); });
+            btnStopIntercom.addEventListener('click', function () {
+                stopIntercom();
+                stopPetCam();
+                stopMic();
+                isMonitoring = false;
+                showNotice('홈캠 모드를 종료했습니다.');
+            });
+            btnStopCaller.addEventListener('click', function () {
+                stopIntercom();
+                showNotice('외출폰 연결을 종료했습니다.');
+            });
+
+            btnToggleCallerMic.addEventListener('click', function () {
+                if (!intercomStream) {
+                    enableCallerMic();
+                    return;
+                }
+                isCallerMicOn = !isCallerMicOn;
+                var tracks = intercomStream.getAudioTracks();
+                for (var i = 0; i < tracks.length; i++) {
+                    tracks[i].enabled = isCallerMicOn;
+                }
+                btnToggleCallerMic.innerHTML = isCallerMicOn ? '🎙️ 내 마이크 끄기' : '🔇 내 마이크 켜기';
+            });
+
+            btnToggleCallerCam.addEventListener('click', function () {
+                isCallerCamVisible = !isCallerCamVisible;
+                if (isCallerCamVisible) {
+                    if (remoteVideo && remoteVideo.srcObject) {
+                        remoteVideo.style.display = 'block';
+                        remoteVideoHint.style.display = 'block';
+                        try { remoteVideo.play(); } catch (e) {}
+                    }
+                    btnToggleCallerCam.innerHTML = '📹 영상 끄기';
+                } else {
+                    remoteVideo.style.display = 'none';
+                    remoteVideoHint.style.display = 'none';
+                    btnToggleCallerCam.innerHTML = '📹 영상 켜기';
+                }
+            });
+
+            btnRemoteSwitchCam.addEventListener('click', function () {
+                if (dataConn && dataConn.open) {
+                    try {
+                        dataConn.send({ type: 'SWITCH_CAM', viewerId: peer && peer.id });
+                        showNotice('🔄 집폰 카메라 전/후면 전환을 요청했습니다.');
+                    } catch (e) {}
+                } else {
+                    showNotice('먼저 집폰에 연결해 주세요.');
+                }
+            });
+
+            btnSwitchCam.addEventListener('click', function () {
+                currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+                if (isCamActive) {
+                    startPetCam(function () {
+                        if (lastViewerId) sendCamStreamToViewer(lastViewerId);
+                    });
+                }
+            });
+
+            btnToggleCam.addEventListener('click', function () {
+                if (isCamActive) stopPetCam();
+                else startPetCam();
+            });
+
+            btnToggleMic.addEventListener('click', function () {
+                if (!micStream) { startMic(); return; }
+                isMicMuted = !isMicMuted;
+                btnToggleMic.innerHTML = isMicMuted ? '마이크 켜기' : '마이크 끄기';
+                showNotice(isMicMuted ? '집폰 소리 감지 마이크를 껐습니다.' : '집폰 소리 감지 마이크를 켰습니다.');
+            });
+
+            btnToggleMonitor.addEventListener('click', function () {
+                if (currentDeviceRole === 'away') {
+                    goToSection('sound', intercomCard);
+                    return;
+                }
+                ensureAudioCtx();
+                if (!isMonitoring) {
+                    startReceiverMode();
+                } else {
+                    isMonitoring = false;
+                    stopPetCam();
+                    petCamCard.style.display = 'none';
+                    stopMic();
+                    stopIntercom();
+                }
+            });
+
+            btnWakeLock.addEventListener('click', function () {
+                if (navigator.wakeLock && navigator.wakeLock.request) {
+                    if (wakeLockObj) {
+                        wakeLockObj.release();
+                        wakeLockObj = null;
+                        btnWakeLock.className = 'wake-btn';
+                        btnWakeLock.innerHTML = '💡 화면 켜짐 유지';
+                    } else {
+                        navigator.wakeLock.request('screen').then(function (wl) {
+                            wakeLockObj = wl;
+                            btnWakeLock.className = 'wake-btn active';
+                            btnWakeLock.innerHTML = '✅ 화면 유지 중';
+                        }).catch(function () {
+                            showNotice('설정 > 디스플레이 > 자동 잠금 > 안 함으로 설정해 주세요.');
+                        });
+                    }
+                } else {
+                    showNotice('설정 > 디스플레이 > 자동 잠금 > 안 함으로 설정해 주세요.');
+                }
+            });
+
+            petAvatar.addEventListener('click', function () { petPhotoInput.click(); });
+            btnChangePhoto.addEventListener('click', function () { petPhotoInput.click(); });
+            petPhotoInput.addEventListener('change', function (e) {
+                var file = e.target.files && e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    if (selectedProfileId === 'all') allPhotoData = ev.target.result;
+                    else {
+                        for (var i = 0; i < pets.length; i++) {
+                            if (pets[i].id === selectedProfileId) { pets[i].photo = ev.target.result; break; }
+                        }
+                    }
+                    saveState();
+                    updateSummaryCard();
+                    showNotice('반려동물 사진이 저장되었습니다! 📸');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            btnEmptyAdd.addEventListener('click', function () { openPetModal(null); });
+            btnEditPet.addEventListener('click', function () {
+                for (var i = 0; i < pets.length; i++) {
+                    if (pets[i].id === selectedProfileId) { openPetModal(pets[i]); return; }
+                }
+            });
+            btnModalPhoto.addEventListener('click', function () { petPhotoInput.click(); });
+
+            var speciesBtns = newPetTypeGroup.getElementsByTagName('button');
+            for (var m = 0; m < speciesBtns.length; m++) {
+                speciesBtns[m].addEventListener('click', function () {
+                    newPetSpecies = this.getAttribute('data-species');
+                    for (var n = 0; n < speciesBtns.length; n++) speciesBtns[n].className = 'btn-pill';
+                    this.className = 'btn-pill active';
+                });
+            }
+            btnCancelAdd.addEventListener('click', function () { addModal.style.display = 'none'; });
+            btnConfirmAdd.addEventListener('click', function () {
+                var name = newPetName.value.replace(/^\s+|\s+$/g, '');
+                if (!name) { showNotice('반려동물 이름을 입력해 주세요.'); return; }
+                var descText = newPetSpecies === 'cat' ? '고양이 모드 · 추천: 부드러운 골골송' : '강아지 모드 · 추천: 편안한 백색소음';
+                if (editingPetId) {
+                    for (var i = 0; i < pets.length; i++) {
+                        if (pets[i].id === editingPetId) {
+                            pets[i].name = name; pets[i].species = newPetSpecies; pets[i].sound = newPetSpecies; pets[i].desc = descText; break;
+                        }
+                    }
+                } else {
+                    var newId = 'pet_' + new Date().getTime();
+                    pets.push({ id: newId, name: name, species: newPetSpecies, peace: 98, desc: descText, sound: newPetSpecies, photo: '' });
+                    selectedProfileId = newId;
+                }
+                saveState();
+                addModal.style.display = 'none';
+                renderProfiles();
+            });
+            btnDeletePet.addEventListener('click', function () { deleteConfirmBox.style.display = 'block'; });
+            btnCancelDelete.addEventListener('click', function () { deleteConfirmBox.style.display = 'none'; });
+            btnConfirmDelete.addEventListener('click', function () {
+                if (!editingPetId) return;
+                for (var i = 0; i < pets.length; i++) {
+                    if (pets[i].id === editingPetId) { pets.splice(i, 1); break; }
+                }
+                selectedProfileId = pets.length >= 2 ? 'all' : (pets.length === 1 ? pets[0].id : null);
+                saveState();
+                deleteConfirmBox.style.display = 'none';
+                addModal.style.display = 'none';
+                renderProfiles();
+            });
+
+            soundThreshold.addEventListener('input', function () {
+                soundThreshText.innerHTML = soundThreshold.value;
+                soundThreshLine.style.left = soundThreshold.value + '%';
+            });
+
+            var durBtns = durationGroup.getElementsByTagName('button');
+            for (var i = 0; i < durBtns.length; i++) {
+                durBtns[i].addEventListener('click', function () {
+                    requiredDurationSec = parseInt(this.getAttribute('data-sec'), 10);
+                    filterBadge.innerHTML = requiredDurationSec + '초 이상';
+                    for (var j = 0; j < durBtns.length; j++) durBtns[j].className = 'btn-pill';
+                    this.className = 'btn-pill active';
+                });
+            }
+
+            var sndBtns = soundTypeGroup.getElementsByTagName('button');
+            for (var k = 0; k < sndBtns.length; k++) {
+                sndBtns[k].addEventListener('click', function () {
+                    selectSoundType(this.getAttribute('data-type'));
+                });
+            }
+
+            btnPlayCalming.addEventListener('click', function () {
+                if (currentDeviceRole === 'away' && dataConn && dataConn.open) {
+                    try {
+                        dataConn.send({ type: 'PLAY_CALMING', soundType: selectedSoundType });
+                        showNotice('🎵 집폰 스피커로 ' + getSoundLabel(selectedSoundType) + ' 재생을 요청했습니다!');
+                    } catch (e) {}
+                    return;
+                }
+                playCalmingSound(0);
+            });
+
+            btnStopCalming.addEventListener('click', function () {
+                if (currentDeviceRole === 'away' && dataConn && dataConn.open) {
+                    try {
+                        dataConn.send({ type: 'STOP_CALMING' });
+                        showNotice('집폰 진정 사운드를 정지했습니다.');
+                    } catch (e) {}
+                    return;
+                }
+                stopCalmingSound();
+            });
+
+            voiceFileInput.addEventListener('change', function (e) {
+                var files = e.target.files;
+                if (!files || files.length === 0) return;
+                for (var i = 0; i < files.length; i++) {
+                    (function (file, idx) {
+                        var url = URL.createObjectURL(file);
+                        var reader = new FileReader();
+                        reader.onload = function (ev) {
+                            voiceItems.push({ id: 'v_' + new Date().getTime() + '_' + idx, name: file.name, url: url, dataUrl: ev.target.result });
+                            chkAutoUseVoice.checked = true;
+                            renderVoiceList();
+                        };
+                        reader.readAsDataURL(file);
+                    })(files[i], i);
+                }
+                voiceFileInput.value = '';
+            });
+
+            function formatRecordTime(sec) {
+                var m = Math.floor(sec / 60);
+                var s = sec % 60;
+                return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+            }
+
+            function stopVoiceRecordingUI() {
+                if (recordInterval) { clearInterval(recordInterval); recordInterval = null; }
+                recordSeconds = 0;
+                btnRecordVoice.innerHTML = '● 직접 녹음하기';
+                btnRecordVoice.style.background = '';
+                btnRecordVoice.style.color = '';
+                recordTimer.className = 'badge';
+                recordTimer.innerHTML = '00:00';
+            }
+
+            btnRecordVoice.addEventListener('click', function () {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                    return;
+                }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.MediaRecorder === 'undefined') {
+                    showNotice('이 브라우저는 직접 녹음을 지원하지 않습니다.');
+                    return;
+                }
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(function (stream) {
+                        recordStream = stream;
+                        recordChunks = [];
+                        mediaRecorder = new MediaRecorder(stream);
+                        mediaRecorder.ondataavailable = function (ev) {
+                            if (ev.data && ev.data.size > 0) recordChunks.push(ev.data);
+                        };
+                        mediaRecorder.onstop = function () {
+                            var blobType = mediaRecorder.mimeType || 'audio/webm';
+                            var blob = new Blob(recordChunks, { type: blobType });
+                            var url = URL.createObjectURL(blob);
+                            var label = '직접 녹음 #' + (voiceItems.length + 1);
+                            var reader = new FileReader();
+                            reader.onload = function (ev) {
+                                voiceItems.push({ id: 'rec_' + new Date().getTime(), name: label, url: url, dataUrl: ev.target.result });
+                                chkAutoUseVoice.checked = true;
+                                renderVoiceList();
+                                showNotice(label + '이(가) 추가되었습니다! 🎙️');
+                            };
+                            reader.readAsDataURL(blob);
+                            if (recordStream) {
+                                var tracks = recordStream.getTracks();
+                                for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                                recordStream = null;
+                            }
+                            stopVoiceRecordingUI();
+                        };
+                        mediaRecorder.start();
+                        recordSeconds = 0;
+                        btnRecordVoice.innerHTML = '■ 녹음 정지 및 저장';
+                        btnRecordVoice.style.background = '#FFB27A';
+                        btnRecordVoice.style.color = '#3A3238';
+                        recordTimer.className = 'badge alert';
+                        recordInterval = setInterval(function () {
+                            recordSeconds++;
+                            recordTimer.innerHTML = formatRecordTime(recordSeconds);
+                        }, 1000);
+                    })
+                    .catch(function () {
+                        showNotice('마이크 권한을 허용해 주세요.');
+                    });
+            });
+
+            btnTestShort.addEventListener('click', function () { runSoundSimulation(1.0, '짧은 장난 소리'); });
+            btnTestLong.addEventListener('click', function () { runSoundSimulation(3.5, '지속 울음/다툼'); });
+            btnClearLog.addEventListener('click', function () {
+                logs = [];
+                alertCount = 0;
+                statAlerts.innerHTML = '0회';
+                renderLogs();
+            });
 
             loadState();
             renderProfiles();
