@@ -33,7 +33,6 @@
             line-height: 1.45;
         }
 
-        /* 모바일 기본 레이아웃 (1단 중앙 정렬) */
         .app {
             max-width: 420px;
             margin: 0 auto;
@@ -43,7 +42,6 @@
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
         }
 
-        /* 상단 헤더 */
         .header {
             display: -webkit-flex;
             display: flex;
@@ -77,7 +75,6 @@
             color: #FFFFFF;
         }
 
-        /* 알림 배너 (alert 대체) */
         .notice {
             display: none;
             margin-bottom: 12px;
@@ -90,7 +87,6 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
         }
 
-        /* 1단계 쉬운 역할 선택 카드 */
         .role-card {
             background: #FFFFFF;
             border-radius: var(--radius);
@@ -149,7 +145,6 @@
             margin-top: 2px;
         }
 
-        /* 다둥이 프로필 칩 영역 */
         .profile-bar {
             display: -webkit-flex;
             display: flex;
@@ -186,7 +181,6 @@
             border: 1px dashed #D8B441;
         }
 
-        /* 2단 대시보드 컨테이너 (모바일에서는 세로 스택) */
         .dashboard {
             display: block;
         }
@@ -195,7 +189,6 @@
             width: 100%;
         }
 
-        /* 공통 카드 */
         .card {
             background: var(--card-bg);
             border-radius: var(--radius);
@@ -216,7 +209,6 @@
             align-items: center;
         }
 
-        /* 배지 */
         .badge {
             display: inline-block;
             padding: 4px 10px;
@@ -242,7 +234,6 @@
             color: #C44C1E;
         }
 
-        /* 반려동물 상태 요약 카드 */
         .pet-summary {
             display: -webkit-flex;
             display: flex;
@@ -310,7 +301,6 @@
             margin-top: 6px;
         }
 
-        /* 빈 상태 (온보딩) 카드 */
         .empty-state-box {
             text-align: center;
             padding: 18px 8px 6px 8px;
@@ -347,7 +337,6 @@
             cursor: pointer;
         }
 
-        /* 3열 요약 지표 */
         .stat-grid {
             display: -webkit-flex;
             display: flex;
@@ -386,7 +375,6 @@
             font-weight: 600;
         }
 
-        /* 간단한 3열 퀵 메뉴 */
         .quick-grid {
             display: -webkit-flex;
             display: flex;
@@ -424,7 +412,6 @@
             font-weight: 700;
         }
 
-        /* 주요 버튼 */
         .btn-main {
             width: 100%;
             margin-top: 14px;
@@ -466,7 +453,6 @@
             cursor: pointer;
         }
 
-        /* 버튼 그룹 */
         .btn-group {
             display: -webkit-flex;
             display: flex;
@@ -533,7 +519,6 @@
             color: var(--muted);
         }
 
-        /* 실시간 소리 게이지 */
         .meter-wrap {
             position: relative;
             width: 100%;
@@ -660,7 +645,6 @@
             margin-top: 8px;
         }
 
-        /* 로그 목록 */
         .log-list {
             list-style: none;
             padding: 0;
@@ -683,7 +667,6 @@
             border-bottom: none;
         }
 
-        /* 프로필 추가 모달 (alert/prompt 대체) */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -715,7 +698,6 @@
             margin-bottom: 10px;
         }
 
-        /* 모바일 탭 표시/숨김 */
         .panel-home, .panel-monitor, .panel-sound {
             display: none;
         }
@@ -732,7 +714,6 @@
             display: block;
         }
 
-        /* 모바일 하단 고정 탭바 */
         .tabbar {
             position: fixed;
             left: 50%;
@@ -777,7 +758,6 @@
             color: var(--text);
         }
 
-        /* 태블릿 / 아이패드 가로 모드 / PC (768px 이상 2단 대시보드) */
         @media (min-width: 768px) {
             body {
                 padding: 20px;
@@ -818,16 +798,13 @@
 </head>
 <body>
     <div id="app" class="app tab-home">
-        <!-- 상단 헤더 -->
         <div class="header">
             <h1 class="header-title">🐾 봄날캠</h1>
             <button type="button" id="btnWakeLock" class="wake-btn">💡 화면 켜짐 유지</button>
         </div>
 
-        <!-- 안내 메시지 배너 -->
         <div id="noticeBox" class="notice"></div>
 
-        <!-- 1단계: 이 폰의 역할 고르기 -->
         <div class="role-card">
             <p class="role-card-title">1단계: 이 폰을 어떻게 쓸까요?</p>
             <div class="role-grid">
@@ -844,21 +821,16 @@
             </div>
         </div>
 
-        <!-- 다둥이 프로필 칩 바 -->
         <div id="profileBar" class="profile-bar"></div>
 
-        <!-- 반응형 2단 대시보드 -->
         <div class="dashboard">
-            <!-- 왼쪽 열 -->
             <div class="col-left">
-                <!-- 홈: 프로필 상태 카드 -->
                 <div class="card panel-home">
                     <div class="card-title">
                         <span id="statusCardTitle">우리 아이 오늘 상태</span>
                         <span id="homeStatusBadge" class="badge ok">평온해요</span>
                     </div>
 
-                    <!-- 등록된 반려동물이 없을 때 온보딩 카드 -->
                     <div id="emptyPetState" class="empty-state-box" style="display:none;">
                         <div class="empty-icon">🐾</div>
                         <p class="empty-title">등록된 반려동물이 없어요.</p>
@@ -866,7 +838,6 @@
                         <button type="button" id="btnEmptyAdd" class="btn-main">+ 반려동물 추가하기</button>
                     </div>
 
-                    <!-- 등록된 반려동물이 있을 때 프로필 영역 -->
                     <div id="activePetContent">
                         <div class="pet-summary">
                             <div id="petAvatar" class="pet-avatar" title="눌러서 사진 변경">🏡</div>
@@ -881,7 +852,6 @@
                             </div>
                         </div>
 
-                        <!-- 실시간 펫캠 (모니터링 시작 시 활성화) -->
                         <div id="petCamCard" style="display:none; margin-top:12px; background:#FAF4F8; border-radius:16px; padding:10px; text-align:center;">
                             <div class="row" style="margin-bottom:6px;">
                                 <strong style="font-size:12px; color:var(--text);">📹 실시간 펫캠</strong>
@@ -898,7 +868,6 @@
                             </div>
                         </div>
 
-                        <!-- 안심 상태 요약 (최근 감지 시각 / 감지 횟수 / 추천 사운드) -->
                         <div class="stat-grid">
                             <div class="stat-box">
                                 <div id="statLastTime" class="stat-num green">없음</div>
@@ -918,7 +887,6 @@
                     </div>
                 </div>
 
-                <!-- 홈: 3열 퀵 메뉴 -->
                 <div class="quick-grid panel-home">
                     <button type="button" id="quickMonitor" class="quick-card">
                         <span class="quick-icon">📡</span>
@@ -934,7 +902,6 @@
                     </button>
                 </div>
 
-                <!-- 감지: 실시간 소리 게이지 & 테스트 카드 -->
                 <div id="monitorCard" class="card panel-monitor">
                     <div class="card-title">
                         <span>📡 실시간 소리 감지</span>
@@ -959,9 +926,7 @@
                 </div>
             </div>
 
-            <!-- 오른쪽 열 -->
             <div class="col-right">
-                <!-- 감지: 지속 시간 필터 설정 -->
                 <div class="card panel-monitor">
                     <div class="card-title">
                         <span>⏱️ 지속 시간 필터 (오작동 방지)</span>
@@ -977,7 +942,6 @@
                     </div>
                 </div>
 
-                <!-- 사운드: 내장 진정 사운드 & 보호자 목소리 -->
                 <div id="soundCard" class="card panel-sound">
                     <div class="card-title">
                         <span>🎵 진정 사운드 & 중재 목소리</span>
@@ -1016,7 +980,6 @@
                         </label>
                     </div>
 
-                    <!-- 실시간 펫캠 & 무전기 연결 -->
                     <div class="file-box" style="margin-top:12px;">
                         <div class="row">
                             <strong>📞 실시간 펫캠 & 무전기 연결</strong>
@@ -1052,7 +1015,6 @@
                     </div>
                 </div>
 
-                <!-- 감지 기록(로그) 카드 -->
                 <div id="logCard" class="card panel-monitor">
                     <div class="card-title">
                         <span>📋 최근 감지 기록</span>
@@ -1066,7 +1028,6 @@
         </div>
     </div>
 
-    <!-- 새 반려동물 추가 / 편집 모달 -->
     <div id="addModal" class="modal-backdrop">
         <div class="modal-card">
             <h3 id="modalTitle" style="margin:0 0 6px 0; font-size:17px;">🐾 새 반려동물 추가</h3>
@@ -1092,7 +1053,6 @@
         </div>
     </div>
 
-    <!-- 모바일 전용 하단 탭바 -->
     <nav class="tabbar">
         <button type="button" class="tab-btn active" id="tabHome">
             <span class="tab-icon">🏠</span>홈
@@ -1106,11 +1066,7 @@
     </nav>
 
     <script>
-        /*
-         * 봄날캠 - iOS/안드로이드/PC 호환 단일 파일 웹 앱
-         */
         (function () {
-            // DOM 요소 참조
             var appEl = document.getElementById('app');
             var noticeBox = document.getElementById('noticeBox');
             var profileBar = document.getElementById('profileBar');
@@ -1211,7 +1167,6 @@
             var tabMonitor = document.getElementById('tabMonitor');
             var tabSound = document.getElementById('tabSound');
 
-            // 상태 변수
             var STORAGE_KEY = 'bomnal_cam_state_v1';
             var pets = [];
             var allPhotoData = '';
@@ -1278,7 +1233,6 @@
                 }
             }
 
-            // 안내 메시지 배너 표시
             function showNotice(msg) {
                 noticeBox.innerHTML = msg;
                 noticeBox.style.display = 'block';
@@ -1288,7 +1242,6 @@
                 }, 4000);
             }
 
-            // AudioContext 준비
             function ensureAudioCtx() {
                 try {
                     var AC = window.AudioContext || window.webkitAudioContext;
@@ -1301,7 +1254,6 @@
                 }
             }
 
-            // 모바일 브라우저(iOS Safari / Chrome) 원격 오디오 자동 재생 잠금 해제
             function unlockAudioForAutoPlay() {
                 ensureAudioCtx();
                 if (audioUnlocked) return;
@@ -1319,7 +1271,6 @@
                 } catch (e) {}
             }
 
-            // DataURL을 ArrayBuffer로 변환 (AudioContext 이중 재생 안전장치용)
             function dataUrlToArrayBuffer(dataUrl) {
                 var base64 = dataUrl.split(',')[1];
                 var binary = window.atob(base64);
@@ -1331,7 +1282,6 @@
                 return bytes.buffer;
             }
 
-            // 원격으로 도착한 녹음 목소리를 자동 재생 (실패 시 AudioContext로 즉시 재생)
             function playRemoteVoiceAuto(dataUrl) {
                 try {
                     voicePlayer.src = dataUrl;
@@ -1345,7 +1295,6 @@
                 } catch (e) {
                     playViaAudioContext(dataUrl);
                 }
-                // 일부 모바일 브라우저에서 오디오 재생 시 카메라 영상이 멈추는 현상 방지
                 setTimeout(function () {
                     if (localCamVideo && camStream && localCamVideo.paused) {
                         try { localCamVideo.play(); } catch (e) {}
@@ -1370,7 +1319,16 @@
                 } catch (e) {}
             }
 
-            // 역할별 화면 안내
+            function showRemoteStream(stream) {
+                if (!stream) return;
+                remoteVideo.srcObject = stream;
+                remoteVideo.style.display = 'block';
+                remoteVideoHint.style.display = 'block';
+                intercomBadge.className = 'badge ok';
+                intercomBadge.innerHTML = '📹 영상 수신 중';
+                try { remoteVideo.play(); } catch (e) {}
+            }
+
             function setDeviceRoleUI(role) {
                 currentDeviceRole = role;
                 if (role === 'home') {
@@ -1407,7 +1365,6 @@
                 }
             }
 
-            // 연결 종료
             function stopIntercom() {
                 clearIntercomTimeout();
                 if (currentCall) {
@@ -1442,7 +1399,6 @@
                 setDeviceRoleUI(null);
             }
 
-            // 반려동물 목록 동기화 전송
             function sendPetsSync() {
                 if (dataConn && dataConn.open) {
                     try {
@@ -1455,15 +1411,58 @@
                 }
             }
 
-            // 데이터 채널 수신 처리
+            // 집폰: 외출폰의 요청을 받으면 직접 카메라 영상(camStream)을 발신!
+            function sendCamToViewer(viewerId) {
+                if (!peer || !viewerId) return;
+                function doCall(streamToSend) {
+                    if (!streamToSend) return;
+                    var call = peer.call(viewerId, streamToSend);
+                    if (call) {
+                        currentCall = call;
+                        call.on('close', function () {
+                            intercomBadge.className = 'badge ok';
+                            intercomBadge.innerHTML = '홈캠 대기 중';
+                        });
+                    }
+                    intercomBadge.className = 'badge ok';
+                    intercomBadge.innerHTML = '📹 외출폰에 영상 전송 중';
+                }
+                if (camStream) {
+                    doCall(camStream);
+                } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode }, audio: false })
+                        .then(function (stream) {
+                            camStream = stream;
+                            localCamVideo.srcObject = stream;
+                            petCamCard.style.display = 'block';
+                            isCamActive = true;
+                            petCamBadge.className = 'badge ok';
+                            petCamBadge.innerHTML = '펫캠 실행 중';
+                            doCall(stream);
+                        })
+                        .catch(function () {});
+                }
+            }
+
             function bindDataConnection(conn) {
                 dataConn = conn;
                 dataConn.on('open', function () {
                     sendPetsSync();
+                    // 외출폰이면 집폰에게 영상 전송을 요청!
+                    if (currentDeviceRole === 'away' && peer && peer.id) {
+                        try {
+                            dataConn.send({
+                                type: 'SEND_CAM_TO_ME',
+                                viewerId: peer.id
+                            });
+                        } catch (e) {}
+                    }
                 });
                 dataConn.on('data', function (msg) {
                     if (!msg) return;
-                    if (msg.type === 'SYNC_PETS' && msg.pets) {
+                    if (msg.type === 'SEND_CAM_TO_ME' && msg.viewerId) {
+                        sendCamToViewer(msg.viewerId);
+                    } else if (msg.type === 'SYNC_PETS' && msg.pets) {
                         pets = msg.pets;
                         if (typeof msg.allPhotoData === 'string') {
                             allPhotoData = msg.allPhotoData;
@@ -1489,7 +1488,6 @@
                 });
             }
 
-            // 집폰(홈캠) 모드 시작
             function startReceiverMode() {
                 if (typeof window.Peer === 'undefined') {
                     showNotice('실시간 연결 라이브러리(PeerJS)를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
@@ -1535,45 +1533,19 @@
                 });
                 peer.on('call', function (call) {
                     currentCall = call;
-                    function answerWithCam(streamToSend) {
-                        if (streamToSend) {
-                            call.answer(streamToSend);
-                        } else {
-                            call.answer();
-                        }
-                        call.on('stream', function (stream) {
-                            if (stream && stream.getAudioTracks && stream.getAudioTracks().length > 0) {
-                                remoteAudio.srcObject = stream;
-                                try { remoteAudio.play(); } catch (e) {}
-                            }
-                            intercomBadge.className = 'badge alert';
-                            intercomBadge.innerHTML = '외출폰 연결됨';
-                            addLog('실시간 연결', '외출 폰 연결됨', '영상 전송 중');
-                        });
-                        call.on('close', function () {
-                            intercomBadge.className = 'badge ok';
-                            intercomBadge.innerHTML = '홈캠 대기 중';
-                        });
-                    }
                     if (camStream) {
-                        answerWithCam(camStream);
-                    } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                        navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode }, audio: false })
-                            .then(function (stream) {
-                                camStream = stream;
-                                localCamVideo.srcObject = stream;
-                                petCamCard.style.display = 'block';
-                                isCamActive = true;
-                                petCamBadge.className = 'badge ok';
-                                petCamBadge.innerHTML = '펫캠 실행 중';
-                                answerWithCam(stream);
-                            })
-                            .catch(function () {
-                                answerWithCam(null);
-                            });
+                        call.answer(camStream);
                     } else {
-                        answerWithCam(null);
+                        call.answer();
                     }
+                    call.on('stream', function (stream) {
+                        if (stream && stream.getAudioTracks && stream.getAudioTracks().length > 0) {
+                            remoteAudio.srcObject = stream;
+                            try { remoteAudio.play(); } catch (e) {}
+                        }
+                        intercomBadge.className = 'badge alert';
+                        intercomBadge.innerHTML = '외출폰 연결됨';
+                    });
                 });
                 peer.on('error', function () {
                     showNotice('연결 중 오류가 발생했습니다. 다시 시도해 주세요.');
@@ -1581,7 +1553,7 @@
                 });
             }
 
-            // 외출폰 연결 (캠만 보기 / 말하기 켜기 공용)
+            // 외출폰 연결: 역방향 요청(SEND_CAM_TO_ME)으로 집폰이 직접 영상을 쏘도록 변경!
             function connectAsCaller(withMic) {
                 var targetId = targetPeerCode.value.replace(/\s+/g, '').toUpperCase();
                 if (!targetId) {
@@ -1595,59 +1567,49 @@
                 stopIntercom();
                 setDeviceRoleUI('away');
                 intercomBadge.className = 'badge warn';
-                intercomBadge.innerHTML = '홈캠 연결 중...';
+                intercomBadge.innerHTML = '영상 요청 중...';
 
                 function doPeerConnect(micStreamOrNull) {
                     intercomStream = micStreamOrNull;
                     peer = new Peer(PEER_CONFIG);
                     intercomTimeout = setTimeout(function () {
-                        if (intercomBadge.innerHTML === '홈캠 연결 중...') {
+                        if (intercomBadge.innerHTML === '영상 요청 중...') {
                             showNotice('집 기기와 연결 시간이 초과되었습니다. 코드와 와이파이 상태를 확인해 주세요.');
                             stopIntercom();
                         }
-                    }, 10000);
+                    }, 12000);
                     peer.on('open', function () {
                         clearIntercomTimeout();
                         var conn = peer.connect(targetId);
                         if (conn) {
                             bindDataConnection(conn);
                         }
-                        // 마이크 없이 캠만 볼 때는 빈(수신 전용) call 연결을 시도
                         if (micStreamOrNull) {
                             currentCall = peer.call(targetId, micStreamOrNull);
-                        } else {
-                            currentCall = peer.call(targetId, createEmptyAudioStream());
+                            if (currentCall) {
+                                currentCall.on('stream', showRemoteStream);
+                            }
                         }
-                        intercomBadge.className = 'badge alert';
-                        intercomBadge.innerHTML = withMic ? '말하기 연결됨' : '캠만 보는 중';
                         if (btnCallCamOnly) btnCallCamOnly.disabled = true;
                         btnCallReceiver.disabled = true;
-                        showNotice('📱 ' + targetId + ' 홈캠에 연결되었습니다!');
-                        if (currentCall) {
-                            currentCall.on('stream', function (remoteStream) {
-                                if (remoteStream) {
-                                    remoteVideo.srcObject = remoteStream;
-                                    remoteVideo.style.display = 'block';
-                                    remoteVideoHint.style.display = 'block';
-                                    try { remoteVideo.play(); } catch (e) {}
+                        showNotice('📱 ' + targetId + ' 집폰에 영상을 요청했습니다!');
+                    });
+                    // 집폰이 직접 걸어오는 영상 수신
+                    peer.on('call', function (incomingCall) {
+                        currentCall = incomingCall;
+                        incomingCall.answer();
+                        incomingCall.on('stream', showRemoteStream);
+                        if (incomingCall.peerConnection) {
+                            incomingCall.peerConnection.addEventListener('track', function (ev) {
+                                if (ev.streams && ev.streams[0]) {
+                                    showRemoteStream(ev.streams[0]);
                                 }
                             });
-                            // 일부 브라우저에서 PeerJS stream 이벤트가 누락될 때를 대비한 이중 수신
-                            if (currentCall.peerConnection) {
-                                currentCall.peerConnection.addEventListener('track', function (ev) {
-                                    if (ev.streams && ev.streams[0]) {
-                                        remoteVideo.srcObject = ev.streams[0];
-                                        remoteVideo.style.display = 'block';
-                                        remoteVideoHint.style.display = 'block';
-                                        try { remoteVideo.play(); } catch (e) {}
-                                    }
-                                });
-                            }
-                            currentCall.on('close', function () {
-                                stopIntercom();
-                                showNotice('실시간 연결이 종료되었습니다.');
-                            });
                         }
+                        incomingCall.on('close', function () {
+                            stopIntercom();
+                            showNotice('실시간 연결이 종료되었습니다.');
+                        });
                     });
                     peer.on('error', function () {
                         showNotice('집 기기 코드를 찾을 수 없거나 연결에 실패했습니다.');
@@ -1667,17 +1629,6 @@
                 }
             }
 
-            function createEmptyAudioStream() {
-                try {
-                    var ctx = ensureAudioCtx();
-                    if (!ctx) return undefined;
-                    var dest = ctx.createMediaStreamDestination();
-                    return dest.stream;
-                } catch (e) {
-                    return undefined;
-                }
-            }
-
             if (btnStartReceiver) btnStartReceiver.addEventListener('click', startReceiverMode);
             if (btnCallCamOnly) btnCallCamOnly.addEventListener('click', function () { connectAsCaller(false); });
             if (btnCallReceiver) btnCallReceiver.addEventListener('click', function () { connectAsCaller(true); });
@@ -1690,7 +1641,6 @@
                 showNotice('외출폰 연결을 종료했습니다.');
             });
 
-            // 1단계 큰 역할 선택 버튼
             if (btnQuickHomeRole) {
                 btnQuickHomeRole.addEventListener('click', function () {
                     unlockAudioForAutoPlay();
@@ -1709,7 +1659,6 @@
                 });
             }
 
-            // localStorage 불러오기 / 저장
             function loadState() {
                 try {
                     var raw = window.localStorage.getItem(STORAGE_KEY);
@@ -1739,7 +1688,6 @@
                 }
             }
 
-            // 모달 열기 (추가 / 편집 공용)
             function openPetModal(petToEdit) {
                 deleteConfirmBox.style.display = 'none';
                 if (petToEdit) {
@@ -1768,7 +1716,6 @@
                 addModal.style.display = 'block';
             }
 
-            // 프로필 칩 렌더링
             function renderProfiles() {
                 var html = '';
                 if (pets.length >= 2) {
@@ -1799,7 +1746,6 @@
                 renderProfiles();
             }
 
-            // 상태 카드 갱신
             function updateSummaryCard() {
                 if (pets.length === 0) {
                     emptyPetState.style.display = 'block';
@@ -1851,7 +1797,6 @@
                 homeStatusBadge.innerHTML = isMonitoring ? '모니터링 중' : '평온해요';
             }
 
-            // 모바일 하단 탭 전환
             function switchTab(tab) {
                 appEl.className = 'app tab-' + tab;
                 tabHome.className = tab === 'home' ? 'tab-btn active' : 'tab-btn';
@@ -1974,7 +1919,6 @@
                 }
             }
 
-            // 감지 로그 추가
             function addLog(label, detail, actionText) {
                 var d = new Date();
                 var timeStr = ('0' + d.getHours()).slice(-2) + ':' +
@@ -2000,7 +1944,6 @@
                 logList.innerHTML = html;
             }
 
-            // 지속 시간 필터링 처리
             function processSoundLevel(level, sourceLabel) {
                 var thresh = parseInt(soundThreshold.value, 10);
                 soundLevelText.innerHTML = level + ' / 100';
@@ -2070,7 +2013,6 @@
                 return voiceItems[lastVoiceIdx];
             }
 
-            // 보호자 목소리 목록 렌더링
             function renderVoiceList() {
                 voiceBadge.innerHTML = voiceItems.length + '개 등록됨';
                 voiceBadge.className = voiceItems.length > 0 ? 'badge ok' : 'badge';
@@ -2099,7 +2041,6 @@
                         var item = voiceItems[idx];
                         if (!item) return;
                         var src = item.dataUrl || item.url;
-                        // 외출폰이 집폰에 연결되어 있으면 집폰 스피커로 원격 전송
                         if (dataConn && dataConn.open && item.dataUrl) {
                             try {
                                 dataConn.send({
@@ -2132,7 +2073,6 @@
                 }
             }
 
-            // 파일 선택으로 목소리 추가 (DataURL 변환 포함)
             voiceFileInput.addEventListener('change', function (e) {
                 var files = e.target.files;
                 if (!files || files.length === 0) return;
@@ -2157,7 +2097,6 @@
                 showNotice('보호자 목소리 ' + files.length + '개를 추가하고 있습니다!');
             });
 
-            // 직접 녹음하기 (DataURL 변환 포함)
             function formatRecordTime(sec) {
                 var m = Math.floor(sec / 60);
                 var s = sec % 60;
@@ -2267,7 +2206,6 @@
                 }, 150);
             }
 
-            // 모달 이벤트
             btnEmptyAdd.addEventListener('click', function () { openPetModal(null); });
             btnEditPet.addEventListener('click', function () {
                 for (var i = 0; i < pets.length; i++) {
@@ -2344,7 +2282,6 @@
                 showNotice('반려동물 프로필이 삭제되었습니다.');
             });
 
-            // 마이크 감지 시작 / 정지
             function startMic() {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                     showNotice('이 브라우저는 실시간 마이크 감지를 지원하지 않습니다.');
@@ -2396,7 +2333,6 @@
                 soundLevelText.innerHTML = '0 / 100';
             }
 
-            // 실시간 펫캠 (카메라) 시작 / 정지 / 전환
             function startPetCam() {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                     showNotice('이 브라우저는 카메라 기능을 지원하지 않습니다.');
@@ -2457,7 +2393,6 @@
                 });
             }
 
-            // 화면 꺼짐 방지 (Wake Lock)
             function toggleWakeLock() {
                 if (navigator.wakeLock && navigator.wakeLock.request) {
                     if (wakeLockObj) {
@@ -2492,7 +2427,6 @@
                 }, 60);
             }
 
-            // 이벤트 바인딩
             tabHome.addEventListener('click', function () { switchTab('home'); });
             tabMonitor.addEventListener('click', function () { switchTab('monitor'); });
             tabSound.addEventListener('click', function () { switchTab('sound'); });
@@ -2601,7 +2535,6 @@
                 renderLogs();
             });
 
-            // 초기 데이터 로드 및 렌더링
             loadState();
             renderProfiles();
         })();
