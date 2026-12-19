@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>다둥이 반려동물 안심 케어</title>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <!-- 실시간 사람/반려동물 구분을 위한 경량 브라우저 AI 모델 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
     <style>
         /* 따뜻한 파스텔 디자인 변수 유지 */
         :root {
@@ -811,6 +814,7 @@
                                 <strong style="font-size:12px; color:var(--text);">📹 실시간 펫캠</strong>
                                 <span id="petCamBadge" class="badge ok">실행 중</span>
                             </div>
+                            <div id="aiDetectBadge" class="badge" style="margin-bottom:6px; width:100%; text-align:center;">🤖 AI 대상 분석 대기 중</div>
                             <video id="localCamVideo" autoplay muted playsinline webkit-playsinline style="width:100%; border-radius:12px; background:#222; max-height:240px; object-fit:cover;"></video>
                             <div id="camShareCodeBox" style="margin-top:8px; padding:8px; background:#FFFFFF; border:1px dashed #2BA6B8; border-radius:10px; display:none;">
                                 <span style="font-size:11px; color:var(--muted);">외출 폰 [사운드 → 말하기]에 아래 코드 입력</span><br>
@@ -831,11 +835,11 @@
                             <video id="homeRemoteVideo" autoplay muted playsinline webkit-playsinline style="width:100%; border-radius:12px; background:#222; max-height:260px; object-fit:cover;"></video>
                         </div>
 
-                        <!-- 안심 상태 요약 -->
+                        <!-- 안심 상태 요약 (최근 감지 시각 / 감지 횟수 / 추천 사운드) -->
                         <div class="stat-grid">
                             <div class="stat-box">
-                                <div id="statPeace" class="stat-num green">96점</div>
-                                <div class="stat-label">안심 점수</div>
+                                <div id="statLastTime" class="stat-num green">없음</div>
+                                <div class="stat-label">최근 감지 시각</div>
                             </div>
                             <div class="stat-box">
                                 <div id="statAlerts" class="stat-num sky">0회</div>
@@ -1051,7 +1055,7 @@
             var btnChangePhoto = document.getElementById('btnChangePhoto');
             var petPhotoInput = document.getElementById('petPhotoInput');
             var homeStatusBadge = document.getElementById('homeStatusBadge');
-            var statPeace = document.getElementById('statPeace');
+            var statLastTime = document.getElementById('statLastTime');
             var statAlerts = document.getElementById('statAlerts');
             var statSound = document.getElementById('statSound');
             var btnToggleMonitor = document.getElementById('btnToggleMonitor');
@@ -1107,6 +1111,7 @@
             // 펫캠 & 로그 & 모달 & 탭 DOM 요소 참조
             var petCamCard = document.getElementById('petCamCard');
             var petCamBadge = document.getElementById('petCamBadge');
+            var aiDetectBadge = document.getElementById('aiDetectBadge');
             var localCamVideo = document.getElementById('localCamVideo');
             var camShareCodeBox = document.getElementById('camShareCodeBox');
             var camPeerCode = document.getElementById('camPeerCode');
@@ -1146,6 +1151,7 @@
 
             var isMonitoring = false;
             var alertCount = 0;
+            var lastDetectTimeText = '없음';
             var logs = [];
             var selectedSoundType = 'cat';
             var requiredDurationSec = 3;
@@ -1153,13 +1159,12 @@
             var lastTriggerMs = 0;
             var noticeTimer = null;
 
-            var audioCtx = null;
-            var calmingNodes = null;
-            var micStream = null;
-            var micAnalyser = null;
-            var micData = null;
-            var micTimer = null;
-            var simTimer = null;
+            // AI 사람 / 반려동물 분류 상태
+            var cocoModel = null;
+            var aiDetectTimer = null;
+            var aiLoading = false;
+            var detectedPerson = false;
+            var detectedPet = false;
             var wakeLockObj = null;
 
             var voiceItems = [];
@@ -1601,11 +1606,6 @@
                 }
 
                 if (selectedProfileId === 'all' && pets.length >= 2) {
-                    var sumPeace = 0;
-                    for (var i = 0; i < pets.length; i++) {
-                        sumPeace += pets[i].peace;
-                    }
-                    var avgPeace = pets.length > 0 ? Math.round(sumPeace / pets.length) : 100;
                     if (allPhotoData) {
                         petAvatar.innerHTML = '<img src="' + allPhotoData + '" alt="대표 사진">';
                     } else {
@@ -1614,7 +1614,7 @@
                     petNameDisplay.innerHTML = '전체 보기 (' + pets.length + '마리)';
                     petDescDisplay.innerHTML = '추천: 공통 힐링 멜로디로 함께 진정시켜요';
                     btnEditPet.style.display = 'none';
-                    statPeace.innerHTML = avgPeace + '점';
+                    statLastTime.innerHTML = lastDetectTimeText;
                     statSound.innerHTML = getSoundLabel('melody');
                     selectSoundType('melody');
                 } else {
@@ -1629,7 +1629,7 @@
                             petNameDisplay.innerHTML = pet.name;
                             petDescDisplay.innerHTML = pet.desc;
                             btnEditPet.style.display = 'inline-block';
-                            statPeace.innerHTML = pet.peace + '점';
+                            statLastTime.innerHTML = lastDetectTimeText;
                             statSound.innerHTML = getSoundLabel(pet.sound);
                             selectSoundType(pet.sound);
                             break;
@@ -1832,6 +1832,18 @@
                     if (elapsedSec >= requiredDurationSec && (nowMs - lastTriggerMs) > COOLDOWN_MS) {
                         lastTriggerMs = nowMs;
                         highSoundStartMs = 0;
+
+                        // 사람(보호자)만 화면에 있을 때는 생활/대화 소음 오작동 알림 건너뛰기
+                        if (isCamActive && detectedPerson && !detectedPet) {
+                            addLog(sourceLabel, '보호자(사람) 감지 중', '알림 보류');
+                            showNotice('👤 보호자(사람)가 감지되어 알림을 보내지 않았어요.');
+                            return;
+                        }
+
+                        var nowD = new Date();
+                        lastDetectTimeText = ('0' + nowD.getHours()).slice(-2) + ':' + ('0' + nowD.getMinutes()).slice(-2);
+                        if (statLastTime) statLastTime.innerHTML = lastDetectTimeText;
+
                         alertCount++;
                         statAlerts.innerHTML = alertCount + '회';
                         if (chkAutoUseVoice && chkAutoUseVoice.checked && voiceItems.length > 0) {
@@ -2191,6 +2203,94 @@
                 soundLevelText.innerHTML = '0 / 100';
             }
 
+            // 실시간 사람 / 반려동물 AI 분류 시작 및 중지
+            function stopAiDetection() {
+                if (aiDetectTimer) {
+                    clearInterval(aiDetectTimer);
+                    aiDetectTimer = null;
+                }
+                detectedPerson = false;
+                detectedPet = false;
+                if (aiDetectBadge) {
+                    aiDetectBadge.className = 'badge';
+                    aiDetectBadge.innerHTML = '🤖 AI 대상 분석 대기 중';
+                }
+            }
+
+            function startAiDetection() {
+                if (!aiDetectBadge) return;
+                if (typeof window.cocoSsd === 'undefined') {
+                    aiDetectBadge.className = 'badge warn';
+                    aiDetectBadge.innerHTML = 'AI 모델을 불러오지 못했습니다 (인터넷 확인)';
+                    return;
+                }
+                if (aiLoading) return;
+
+                function beginLoop() {
+                    if (aiDetectTimer) clearInterval(aiDetectTimer);
+                    aiDetectTimer = setInterval(function () {
+                        if (!isCamActive || !localCamVideo || localCamVideo.readyState < 2 || !cocoModel) {
+                            return;
+                        }
+                        cocoModel.detect(localCamVideo)
+                            .then(function (predictions) {
+                                var hasPerson = false;
+                                var hasCat = false;
+                                var hasDog = false;
+                                for (var i = 0; i < predictions.length; i++) {
+                                    var p = predictions[i];
+                                    if (p.score < 0.45) continue;
+                                    if (p.class === 'person') hasPerson = true;
+                                    if (p.class === 'cat') hasCat = true;
+                                    if (p.class === 'dog') hasDog = true;
+                                }
+                                detectedPerson = hasPerson;
+                                detectedPet = hasCat || hasDog;
+
+                                if (hasPerson && detectedPet) {
+                                    aiDetectBadge.className = 'badge ok';
+                                    aiDetectBadge.innerHTML = '👤 보호자 + 🐾 반려동물 함께 있음';
+                                } else if (hasPerson) {
+                                    aiDetectBadge.className = 'badge warn';
+                                    aiDetectBadge.innerHTML = '👤 보호자(사람) 감지됨 · 알림 자동 보류';
+                                } else if (hasCat && hasDog) {
+                                    aiDetectBadge.className = 'badge alert';
+                                    aiDetectBadge.innerHTML = '🐱 고양이 + 🐶 강아지 감지됨';
+                                } else if (hasCat) {
+                                    aiDetectBadge.className = 'badge alert';
+                                    aiDetectBadge.innerHTML = '🐱 고양이 감지됨';
+                                } else if (hasDog) {
+                                    aiDetectBadge.className = 'badge alert';
+                                    aiDetectBadge.innerHTML = '🐶 강아지 감지됨';
+                                } else {
+                                    aiDetectBadge.className = 'badge';
+                                    aiDetectBadge.innerHTML = '🤖 빈 공간 모니터링 중';
+                                }
+                            })
+                            .catch(function () {});
+                    }, 1500);
+                }
+
+                if (cocoModel) {
+                    beginLoop();
+                    return;
+                }
+                aiLoading = true;
+                aiDetectBadge.className = 'badge warn';
+                aiDetectBadge.innerHTML = '🤖 AI 모델 준비 중...';
+                window.cocoSsd.load()
+                    .then(function (model) {
+                        cocoModel = model;
+                        aiLoading = false;
+                        beginLoop();
+                    })
+                    .catch(function () {
+                        aiLoading = false;
+                        aiDetectBadge.className = 'badge warn';
+                        aiDetectBadge.innerHTML = 'AI 모델 로딩 실패';
+                    });
+            }
+
             // 실시간 펫캠 (카메라) 시작 / 정지 / 전환
             function startPetCam() {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -2213,6 +2313,7 @@
                         petCamBadge.className = 'badge ok';
                         petCamBadge.innerHTML = '펫캠 실행 중';
                         btnToggleCam.innerHTML = '카메라 끄기';
+                        startAiDetection();
                     })
                     .catch(function () {
                         petCamBadge.className = 'badge alert';
@@ -2224,6 +2325,7 @@
             }
 
             function stopPetCam() {
+                stopAiDetection();
                 if (camStream) {
                     var tracks = camStream.getTracks();
                     for (var i = 0; i < tracks.length; i++) tracks[i].stop();
@@ -2386,6 +2488,8 @@
             btnClearLog.addEventListener('click', function () {
                 logs = [];
                 alertCount = 0;
+                lastDetectTimeText = '없음';
+                if (statLastTime) statLastTime.innerHTML = '없음';
                 statAlerts.innerHTML = '0회';
                 renderLogs();
             });
