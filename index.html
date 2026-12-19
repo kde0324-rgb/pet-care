@@ -864,7 +864,8 @@
                             </div>
                             <div class="row" style="margin-top:8px;">
                                 <button type="button" id="btnSwitchCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-right:6px;">🔄 전/후면 전환</button>
-                                <button type="button" id="btnToggleCam" class="btn-outline" style="-webkit-flex:1; flex:1;">카메라 끄기</button>
+                                <button type="button" id="btnToggleCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-right:6px;">카메라 끄기</button>
+                                <button type="button" id="btnToggleMic" class="btn-outline" style="-webkit-flex:1; flex:1;">마이크 켜기</button>
                             </div>
                         </div>
 
@@ -1009,6 +1010,7 @@
                                 <button type="button" id="btnCallCamOnly" class="btn-sub" style="-webkit-flex:1; flex:1; margin-right:4px; padding:9px 8px; font-size:12px;">📹 캠만 보기</button>
                                 <button type="button" id="btnCallReceiver" class="btn-sub" style="-webkit-flex:1; flex:1; margin-left:4px; padding:9px 8px; font-size:12px; background:#FFE9DF; color:#C44C1E;">🎙️ 말하기 켜기</button>
                             </div>
+                            <button type="button" id="btnToggleCallerMic" class="btn-outline" style="display:none; width:100%; margin-top:8px; padding:8px;">🎙️ 내 마이크 끄기</button>
                             <button type="button" id="btnStopCaller" class="btn-outline" style="display:none; width:100%; margin-top:8px; padding:8px;">■ 외출폰 연결 종료</button>
                         </div>
                         <audio id="remoteAudio" autoplay playsinline style="display:none;"></audio>
@@ -1097,7 +1099,7 @@
             var camPeerCode = document.getElementById('camPeerCode');
             var btnSwitchCam = document.getElementById('btnSwitchCam');
             var btnToggleCam = document.getElementById('btnToggleCam');
-
+            var btnToggleMic = document.getElementById('btnToggleMic');
             var quickMonitor = document.getElementById('quickMonitor');
             var quickSound = document.getElementById('quickSound');
             var quickLog = document.getElementById('quickLog');
@@ -1143,6 +1145,7 @@
             var targetPeerCode = document.getElementById('targetPeerCode');
             var btnCallCamOnly = document.getElementById('btnCallCamOnly');
             var btnCallReceiver = document.getElementById('btnCallReceiver');
+            var btnToggleCallerMic = document.getElementById('btnToggleCallerMic');
             var remoteAudio = document.getElementById('remoteAudio');
             var remoteVideo = document.getElementById('remoteVideo');
             var remoteVideoHint = document.getElementById('remoteVideoHint');
@@ -1213,6 +1216,7 @@
 
             var camStream = null;
             var isCamActive = false;
+            var isMicActive = false;
             var currentFacingMode = 'environment';
             var currentDeviceRole = null;
 
@@ -1394,6 +1398,10 @@
                 if (btnCallCamOnly) {
                     btnCallCamOnly.innerHTML = '📹 캠만 보기';
                     btnCallCamOnly.disabled = false;
+                }
+                if (btnToggleCallerMic) {
+                    btnToggleCallerMic.style.display = 'none';
+                    btnToggleCallerMic.innerHTML = '🎙️ 내 마이크 끄기';
                 }
                 btnStartReceiver.disabled = false;
                 setDeviceRoleUI(null);
@@ -1600,6 +1608,10 @@
                         }
                         if (btnCallCamOnly) btnCallCamOnly.disabled = true;
                         btnCallReceiver.disabled = true;
+                        if (micStreamOrNull && btnToggleCallerMic) {
+                            btnToggleCallerMic.style.display = 'block';
+                            btnToggleCallerMic.innerHTML = '🎙️ 내 마이크 끄기';
+                        }
                         showNotice('📱 ' + targetId + ' 집폰에 영상을 요청했습니다!');
                     });
                     // 집폰이 직접 걸어오는 영상 수신
@@ -1640,6 +1652,19 @@
             if (btnStartReceiver) btnStartReceiver.addEventListener('click', startReceiverMode);
             if (btnCallCamOnly) btnCallCamOnly.addEventListener('click', function () { connectAsCaller(false); });
             if (btnCallReceiver) btnCallReceiver.addEventListener('click', function () { connectAsCaller(true); });
+            if (btnToggleCallerMic) {
+                btnToggleCallerMic.addEventListener('click', function () {
+                    if (!intercomStream) return;
+                    var audioTracks = intercomStream.getAudioTracks();
+                    if (!audioTracks || audioTracks.length === 0) return;
+                    var nextEnabled = !audioTracks[0].enabled;
+                    for (var i = 0; i < audioTracks.length; i++) {
+                        audioTracks[i].enabled = nextEnabled;
+                    }
+                    btnToggleCallerMic.innerHTML = nextEnabled ? '🎙️ 내 마이크 끄기' : '🔇 내 마이크 켜기';
+                    showNotice(nextEnabled ? '외출폰 마이크를 켰습니다.' : '외출폰 마이크를 껐습니다.');
+                });
+            }
             if (btnStopIntercom) btnStopIntercom.addEventListener('click', function () {
                 stopIntercom();
                 showNotice('홈캠 모드를 종료했습니다.');
@@ -2321,9 +2346,13 @@
                             var level = Math.min(100, Math.round(rms * 250));
                             processSoundLevel(level, '실시간 마이크');
                         }, 150);
+                        isMicActive = true;
+                        if (btnToggleMic) btnToggleMic.innerHTML = '마이크 끄기';
                         showNotice('실시간 소리 감지 및 펫캠 모니터링을 시작했습니다! 📡');
                     })
                     .catch(function () {
+                        isMicActive = false;
+                        if (btnToggleMic) btnToggleMic.innerHTML = '마이크 켜기';
                         showNotice('소리 감지를 위해 마이크 권한을 허용해 주세요.');
                     });
             }
@@ -2335,6 +2364,8 @@
                     for (var i = 0; i < tracks.length; i++) tracks[i].stop();
                     micStream = null;
                 }
+                isMicActive = false;
+                if (btnToggleMic) btnToggleMic.innerHTML = '마이크 켜기';
                 highSoundStartMs = 0;
                 soundFill.style.width = '0%';
                 holdBarFill.style.width = '0%';
@@ -2401,123 +2432,14 @@
                 });
             }
 
-            function toggleWakeLock() {
-                if (navigator.wakeLock && navigator.wakeLock.request) {
-                    if (wakeLockObj) {
-                        wakeLockObj.release();
-                        wakeLockObj = null;
-                        btnWakeLock.className = 'wake-btn';
-                        btnWakeLock.innerHTML = '💡 화면 켜짐 유지';
-                        showNotice('화면 켜짐 유지를 해제했습니다.');
+            if (btnToggleMic) {
+                btnToggleMic.addEventListener('click', function () {
+                    if (isMicActive) {
+                        stopMic();
+                        showNotice('실시간 소리 감지 마이크를 껐습니다.');
                     } else {
-                        navigator.wakeLock.request('screen')
-                            .then(function (wl) {
-                                wakeLockObj = wl;
-                                btnWakeLock.className = 'wake-btn active';
-                                btnWakeLock.innerHTML = '✅ 화면 유지 중';
-                                showNotice('모니터링 중 화면이 자동으로 꺼지지 않도록 설정했습니다.');
-                            })
-                            .catch(function () {
-                                showNotice('설정 > 디스플레이 > 자동 잠금 > 안 함으로 설정해 주세요.');
-                            });
+                        startMic();
                     }
-                } else {
-                    showNotice('설정 > 디스플레이 > 자동 잠금 > 안 함으로 설정해 주세요.');
-                }
-            }
-
-            function goToSection(tab, targetEl) {
-                switchTab(tab);
-                setTimeout(function () {
-                    if (targetEl && targetEl.scrollIntoView) {
-                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                }, 60);
-            }
-
-            tabHome.addEventListener('click', function () { switchTab('home'); });
-            tabMonitor.addEventListener('click', function () { switchTab('monitor'); });
-            tabSound.addEventListener('click', function () { switchTab('sound'); });
-
-            quickMonitor.addEventListener('click', function () { goToSection('monitor', monitorCard); });
-            quickSound.addEventListener('click', function () { goToSection('sound', soundCard); });
-            quickLog.addEventListener('click', function () { goToSection('monitor', logCard); });
-
-            petAvatar.addEventListener('click', function () { petPhotoInput.click(); });
-            btnChangePhoto.addEventListener('click', function () { petPhotoInput.click(); });
-            petPhotoInput.addEventListener('change', function (e) {
-                var file = e.target.files && e.target.files[0];
-                if (!file) return;
-                var reader = new FileReader();
-                reader.onload = function (ev) {
-                    var dataUrl = ev.target.result;
-                    if (selectedProfileId === 'all') {
-                        allPhotoData = dataUrl;
-                    } else {
-                        for (var i = 0; i < pets.length; i++) {
-                            if (pets[i].id === selectedProfileId) {
-                                pets[i].photo = dataUrl;
-                                break;
-                            }
-                        }
-                    }
-                    saveState();
-                    updateSummaryCard();
-                    showNotice('반려동물 사진이 저장되었습니다! 📸');
-                };
-                reader.readAsDataURL(file);
-            });
-
-            btnWakeLock.addEventListener('click', toggleWakeLock);
-
-            btnToggleMonitor.addEventListener('click', function () {
-                if (currentDeviceRole === 'away') {
-                    showNotice('📱 외출폰 모드에서는 내 카메라를 켜지 않아요. 실시간 영상 화면으로 이동합니다!');
-                    switchTab('sound');
-                    setTimeout(function () {
-                        var target = (remoteVideo && remoteVideo.style.display === 'block') ? remoteVideo : soundCard;
-                        if (target && target.scrollIntoView) {
-                            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }
-                    }, 80);
-                    return;
-                }
-                unlockAudioForAutoPlay();
-                if (!isMonitoring) {
-                    isMonitoring = true;
-                    btnToggleMonitor.innerHTML = '모니터링 정지하기';
-                    btnToggleMonitor.className = 'btn-main running';
-                    homeStatusBadge.className = 'badge ok';
-                    homeStatusBadge.innerHTML = '모니터링 중';
-                    startPetCam();
-                    startMic();
-                    if (!peer) {
-                        startReceiverMode();
-                    }
-                } else {
-                    isMonitoring = false;
-                    btnToggleMonitor.innerHTML = '모니터링 시작하기';
-                    btnToggleMonitor.className = 'btn-main';
-                    homeStatusBadge.className = 'badge ok';
-                    homeStatusBadge.innerHTML = '평온해요';
-                    stopPetCam();
-                    petCamCard.style.display = 'none';
-                    stopMic();
-                }
-            });
-
-            soundThreshold.addEventListener('input', function () {
-                soundThreshText.innerHTML = soundThreshold.value;
-                soundThreshLine.style.left = soundThreshold.value + '%';
-            });
-
-            var durBtns = durationGroup.getElementsByTagName('button');
-            for (var i = 0; i < durBtns.length; i++) {
-                durBtns[i].addEventListener('click', function () {
-                    requiredDurationSec = parseInt(this.getAttribute('data-sec'), 10);
-                    filterBadge.innerHTML = requiredDurationSec + '초 이상';
-                    for (var j = 0; j < durBtns.length; j++) durBtns[j].className = 'btn-pill';
-                    this.className = 'btn-pill active';
                 });
             }
 
