@@ -1023,6 +1023,8 @@
                             <span id="intercomBadge" class="badge">대기 중</span>
                         </div>
                         <div id="roleBanner" style="display:none; margin-top:8px; padding:8px 10px; border-radius:10px; font-size:12px; font-weight:800; text-align:center;"></div>
+                        <video id="remoteVideo" autoplay muted playsinline webkit-playsinline style="display:none; width:100%; border-radius:12px; background:#222; margin-top:10px; max-height:260px; object-fit:cover;"></video>
+                        <div id="remoteVideoHint" style="display:none; font-size:11px; color:#267B4E; font-weight:700; text-align:center; margin-top:4px;">📹 홈캠 실시간 영상 수신 중</div>
                         <p id="intercomGuideText" style="font-size:11px; color:var(--muted); margin:6px 0 8px 0;">
                             집폰에서 <b>[🏠 집에 둘게요]</b>를 켜고, 외출폰에서 코드를 입력해 연결하세요.
                         </p>
@@ -1046,8 +1048,6 @@
                             </div>
                             <button type="button" id="btnStopCaller" class="btn-outline" style="display:none; width:100%; margin-top:8px; padding:8px;">■ 외출폰 연결 종료</button>
                         </div>
-                        <video id="remoteVideo" autoplay muted playsinline webkit-playsinline style="display:none; width:100%; border-radius:12px; background:#222; margin-top:10px; max-height:260px; object-fit:cover;"></video>
-                        <div id="remoteVideoHint" style="display:none; font-size:11px; color:#267B4E; font-weight:700; text-align:center; margin-top:4px;">📹 홈캠 실시간 영상 수신 중</div>
                         <audio id="remoteAudio" autoplay playsinline style="display:none;"></audio>
                     </div>
                 </div>
@@ -1632,6 +1632,17 @@
                                     try { remoteVideo.play(); } catch (e) {}
                                 }
                             });
+                            // 일부 브라우저에서 PeerJS stream 이벤트가 누락될 때를 대비한 이중 수신
+                            if (currentCall.peerConnection) {
+                                currentCall.peerConnection.addEventListener('track', function (ev) {
+                                    if (ev.streams && ev.streams[0]) {
+                                        remoteVideo.srcObject = ev.streams[0];
+                                        remoteVideo.style.display = 'block';
+                                        remoteVideoHint.style.display = 'block';
+                                        try { remoteVideo.play(); } catch (e) {}
+                                    }
+                                });
+                            }
                             currentCall.on('close', function () {
                                 stopIntercom();
                                 showNotice('실시간 연결이 종료되었습니다.');
@@ -2519,11 +2530,14 @@
 
             btnToggleMonitor.addEventListener('click', function () {
                 if (currentDeviceRole === 'away') {
-                    showNotice('📱 외출폰 모드에서는 내 카메라를 켜지 않아요. 오른쪽(또는 [사운드] 탭)의 실시간 영상 화면을 확인해 주세요!');
+                    showNotice('📱 외출폰 모드에서는 내 카메라를 켜지 않아요. 실시간 영상 화면으로 이동합니다!');
                     switchTab('sound');
-                    if (soundCard && soundCard.scrollIntoView) {
-                        soundCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
+                    setTimeout(function () {
+                        var target = (remoteVideo && remoteVideo.style.display === 'block') ? remoteVideo : soundCard;
+                        if (target && target.scrollIntoView) {
+                            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }, 80);
                     return;
                 }
                 unlockAudioForAutoPlay();
