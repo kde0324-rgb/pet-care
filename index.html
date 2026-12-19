@@ -1334,7 +1334,6 @@
             function playRemoteVoiceAuto(dataUrl) {
                 try {
                     voicePlayer.src = dataUrl;
-                    voicePlayer.style.display = 'block';
                     voicePlayer.currentTime = 0;
                     var playPromise = voicePlayer.play();
                     if (playPromise && playPromise.catch) {
@@ -1345,6 +1344,15 @@
                 } catch (e) {
                     playViaAudioContext(dataUrl);
                 }
+                // 일부 모바일 브라우저에서 오디오 재생 시 카메라 영상이 멈추는 현상 방지
+                setTimeout(function () {
+                    if (localCamVideo && camStream && localCamVideo.paused) {
+                        try { localCamVideo.play(); } catch (e) {}
+                    }
+                    if (remoteVideo && remoteVideo.srcObject && remoteVideo.paused) {
+                        try { remoteVideo.play(); } catch (e) {}
+                    }
+                }, 300);
             }
 
             function playViaAudioContext(dataUrl) {
