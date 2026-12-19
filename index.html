@@ -1481,6 +1481,14 @@
                         playRemoteVoiceAuto(msg.dataUrl);
                         addLog('원격 목소리', msg.name || '보호자 목소리', '집폰 스피커 자동 재생');
                         showNotice('🔊 외출폰에서 보낸 목소리(' + (msg.name || '') + ')를 재생합니다!');
+                    } else if (msg.type === 'PLAY_CALMING' && msg.soundType) {
+                        selectSoundType(msg.soundType);
+                        playCalmingSound(0);
+                        addLog('원격 사운드', getSoundLabel(msg.soundType), '집폰 스피커 자동 재생');
+                        showNotice('🎵 외출폰에서 보낸 ' + getSoundLabel(msg.soundType) + '을(를) 재생합니다!');
+                    } else if (msg.type === 'STOP_CALMING') {
+                        stopCalmingSound();
+                        showNotice('■ 외출폰 요청으로 진정 사운드를 정지했습니다.');
                     }
                 });
                 dataConn.on('close', function () {
@@ -2523,8 +2531,32 @@
             btnTestShort.addEventListener('click', function () { runSoundSimulation(1.0, '짧은 장난 소리'); });
             btnTestLong.addEventListener('click', function () { runSoundSimulation(3.5, '지속 울음/다툼'); });
 
-            btnPlayCalming.addEventListener('click', function () { playCalmingSound(0); });
-            btnStopCalming.addEventListener('click', stopCalmingSound);
+            btnPlayCalming.addEventListener('click', function () {
+                if (currentDeviceRole === 'away' && dataConn && dataConn.open) {
+                    try {
+                        dataConn.send({
+                            type: 'PLAY_CALMING',
+                            soundType: selectedSoundType
+                        });
+                        soundPlayingBadge.className = 'badge ok';
+                        soundPlayingBadge.innerHTML = '집폰에서 ' + getSoundLabel(selectedSoundType) + ' 재생 요청됨';
+                        showNotice('📡 집폰 스피커로 ' + getSoundLabel(selectedSoundType) + ' 재생을 요청했어요!');
+                        return;
+                    } catch (e) {}
+                }
+                playCalmingSound(0);
+            });
+            btnStopCalming.addEventListener('click', function () {
+                if (currentDeviceRole === 'away' && dataConn && dataConn.open) {
+                    try {
+                        dataConn.send({ type: 'STOP_CALMING' });
+                        soundPlayingBadge.className = 'badge';
+                        soundPlayingBadge.innerHTML = '정지됨';
+                        showNotice('📡 집폰의 진정 사운드 정지를 요청했어요.');
+                    } catch (e) {}
+                }
+                stopCalmingSound();
+            });
 
             btnClearLog.addEventListener('click', function () {
                 logs = [];
