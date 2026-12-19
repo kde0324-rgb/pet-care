@@ -822,6 +822,15 @@
                             </div>
                         </div>
 
+                        <!-- 외출폰 전용: 홈 화면에서도 바로 보는 집폰 실시간 영상 -->
+                        <div id="homeRemoteCamCard" style="display:none; margin-top:12px; background:#FFF6D6; border-radius:16px; padding:10px; text-align:center;">
+                            <div class="row" style="margin-bottom:6px;">
+                                <strong style="font-size:12px; color:#7A5C00;">📱 집폰 실시간 화면 보는 중</strong>
+                                <span class="badge warn">외출폰 모드</span>
+                            </div>
+                            <video id="homeRemoteVideo" autoplay muted playsinline webkit-playsinline style="width:100%; border-radius:12px; background:#222; max-height:260px; object-fit:cover;"></video>
+                        </div>
+
                         <!-- 안심 상태 요약 -->
                         <div class="stat-grid">
                             <div class="stat-box">
@@ -1103,6 +1112,8 @@
             var camPeerCode = document.getElementById('camPeerCode');
             var btnSwitchCam = document.getElementById('btnSwitchCam');
             var btnToggleCam = document.getElementById('btnToggleCam');
+            var homeRemoteCamCard = document.getElementById('homeRemoteCamCard');
+            var homeRemoteVideo = document.getElementById('homeRemoteVideo');
 
             var logList = document.getElementById('logList');
             var btnClearLog = document.getElementById('btnClearLog');
@@ -1253,6 +1264,8 @@
                 receiverCodeBox.style.display = 'none';
                 if (camShareCodeBox) camShareCodeBox.style.display = 'none';
                 remoteVideo.srcObject = null;
+                if (homeRemoteVideo) homeRemoteVideo.srcObject = null;
+                if (homeRemoteCamCard) homeRemoteCamCard.style.display = 'none';
                 intercomBadge.className = 'badge';
                 intercomBadge.innerHTML = '대기 중';
                 btnCallReceiver.innerHTML = '📱 외출폰 연결';
@@ -1411,7 +1424,17 @@
                             if (conn) {
                                 bindDataConnection(conn);
                             }
-                            currentCall = peer.call(targetId, stream);
+                            // 핵심 수정: 외출폰이 집폰의 영상을 확실히 받아오도록 SDP 수신 옵션 명시
+                            var callOptions = {
+                                sdpTransform: function (sdp) {
+                                    return sdp;
+                                },
+                                constraints: {
+                                    offerToReceiveAudio: true,
+                                    offerToReceiveVideo: true
+                                }
+                            };
+                            currentCall = peer.call(targetId, stream, callOptions);
                             intercomBadge.className = 'badge alert';
                             intercomBadge.innerHTML = '외출폰 연결됨';
                             btnCallReceiver.innerHTML = '연결됨';
@@ -1424,6 +1447,12 @@
                                         remoteVideo.style.display = 'block';
                                         remoteVideoHint.style.display = 'block';
                                         try { remoteVideo.play(); } catch (e) {}
+
+                                        if (homeRemoteVideo && homeRemoteCamCard) {
+                                            homeRemoteVideo.srcObject = remoteStream;
+                                            homeRemoteCamCard.style.display = 'block';
+                                            try { homeRemoteVideo.play(); } catch (e) {}
+                                        }
                                         intercomBadge.innerHTML = '영상 수신 & 말하기 중';
                                     }
                                 });
