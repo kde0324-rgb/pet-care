@@ -1013,6 +1013,7 @@
                             <div class="btn-group" id="callerControlGroup" style="display:none; margin-top:8px;">
                                 <button type="button" id="btnToggleCallerMic" class="btn-outline" style="-webkit-flex:1; flex:1; margin-right:4px; padding:8px;">🎙️ 내 마이크 끄기</button>
                                 <button type="button" id="btnToggleCallerCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-left:4px; padding:8px;">📹 영상 끄기</button>
+                                <button type="button" id="btnRemoteSwitchCam" class="btn-outline" style="-webkit-flex:1; flex:1; margin-left:4px; padding:8px;">🔄 전/후면 전환</button>
                             </div>
                             <button type="button" id="btnStopCaller" class="btn-outline" style="display:none; width:100%; margin-top:8px; padding:8px;">■ 외출폰 연결 종료</button>
                         </div>
@@ -1151,6 +1152,7 @@
             var callerControlGroup = document.getElementById('callerControlGroup');
             var btnToggleCallerMic = document.getElementById('btnToggleCallerMic');
             var btnToggleCallerCam = document.getElementById('btnToggleCallerCam');
+            var btnRemoteSwitchCam = document.getElementById('btnRemoteSwitchCam');
             var remoteAudio = document.getElementById('remoteAudio');
             var remoteVideo = document.getElementById('remoteVideo');
             var remoteVideoHint = document.getElementById('remoteVideoHint');
@@ -1507,6 +1509,32 @@
                     if (!msg) return;
                     if (msg.type === 'SEND_CAM_TO_ME' && msg.viewerId) {
                         sendCamToViewer(msg.viewerId);
+                    } else if (msg.type === 'SWITCH_CAM') {
+                        // 외출폰 요청으로 집폰 카메라 전/후면 전환 후 새 스트림을 다시 전송
+                        currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+                        var viewerId = msg.viewerId || (dataConn && dataConn.peer);
+                        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                            stopPetCam();
+                            navigator.mediaDevices.getUserMedia({
+                                video: { facingMode: currentFacingMode },
+                                audio: false
+                            })
+                                .then(function (stream) {
+                                    camStream = stream;
+                                    localCamVideo.srcObject = stream;
+                                    try { localCamVideo.play(); } catch (e) {}
+                                    isCamActive = true;
+                                    petCamCard.style.display = 'block';
+                                    petCamBadge.className = 'badge ok';
+                                    petCamBadge.innerHTML = '펫캠 실행 중';
+                                    btnToggleCam.innerHTML = '카메라 끄기';
+                                    if (viewerId) sendCamToViewer(viewerId);
+                                    showNotice('🔄 외출폰 요청으로 카메라 전/후면을 전환했습니다.');
+                                })
+                                .catch(function () {
+                                    showNotice('카메라 전환에 실패했습니다.');
+                                });
+                        }
                     } else if (msg.type === 'SYNC_PETS' && msg.pets) {
                         pets = msg.pets;
                         if (typeof msg.allPhotoData === 'string') {
@@ -1783,35 +1811,17 @@
                 });
             }
 
-            function startPetCam() {
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    showNotice('이 브라우저는 카메라 기능을 지원하지 않습니다.');
-                    return;
-                }
-                stopPetCam();
-                petCamCard.style.display = 'block';
-                petCamBadge.className = 'badge warn';
-                petCamBadge.innerHTML = '카메라 켜는 중...';
-                navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: currentFacingMode },
-                    audio: false
-                })
-                    .then(function (stream) {
-                        camStream = stream;
-                        localCamVideo.srcObject = stream;
-                        try { localCamVideo.play(); } catch (e) {}
-                        isCamActive = true;
-                        petCamBadge.className = 'badge ok';
-                        petCamBadge.innerHTML = '펫캠 실행 중';
-                        btnToggleCam.innerHTML = '카메라 끄기';
-                    })
-                    .catch(function () {
-                        petCamBadge.className = 'badge alert';
-                        petCamBadge.innerHTML = '권한 필요';
-                        btnToggleCam.innerHTML = '카메라 켜기';
-                        isCamActive = false;
-                        showNotice('펫캠을 사용하려면 카메라 권한을 허용해 주세요.');
-                    });
+            if (btnRemoteSwitchCam) {
+                btnRemoteSwitchCam.addEventListener('click', function () {
+                    if (dataConn && dataConn.open && peer && peer.id) {
+                        try {
+                            dataConn.send({ type: 'SWITCH_CAM', viewerId: peer.id });
+                            showNotice('📡 집폰 카메라 전/후면 전환을 요청했습니다!');
+                        } catch (e) {}
+                    } else {
+                        showNotice('먼저 집폰에 연결해 주세요.');
+                    }
+                });
             }
 
             function stopPetCam() {
