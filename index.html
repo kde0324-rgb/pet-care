@@ -1252,6 +1252,22 @@
                 }, 4000);
             }
 
+            function switchTab(tab) {
+                appEl.className = 'app tab-' + tab;
+                tabHome.className = tab === 'home' ? 'tab-btn active' : 'tab-btn';
+                tabMonitor.className = tab === 'monitor' ? 'tab-btn active' : 'tab-btn';
+                tabSound.className = tab === 'sound' ? 'tab-btn active' : 'tab-btn';
+            }
+
+            function goToSection(tab, targetEl) {
+                switchTab(tab);
+                setTimeout(function () {
+                    if (targetEl && targetEl.scrollIntoView) {
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }, 60);
+            }
+
             function ensureAudioCtx() {
                 try {
                     var AC = window.AudioContext || window.webkitAudioContext;
@@ -1278,7 +1294,6 @@
                             voicePlayer.currentTime = 0;
                         }).catch(function () {});
                     }
-                    // 무전기 수신 스피커(remoteAudio)도 함께 자동 재생 잠금 해제
                     remoteAudio.src = silentWav;
                     var p2 = remoteAudio.play();
                     if (p2 && p2.then) {
@@ -1342,8 +1357,10 @@
             function showRemoteStream(stream) {
                 if (!stream) return;
                 remoteVideo.srcObject = stream;
-                remoteVideo.style.display = 'block';
-                remoteVideoHint.style.display = 'block';
+                if (isCallerCamVisible) {
+                    remoteVideo.style.display = 'block';
+                    remoteVideoHint.style.display = 'block';
+                }
                 intercomBadge.className = 'badge ok';
                 intercomBadge.innerHTML = '📹 영상 수신 중';
                 try { remoteVideo.play(); } catch (e) {}
@@ -1441,7 +1458,6 @@
                 }
             }
 
-            // 집폰: 외출폰의 요청을 받으면 직접 카메라 영상(camStream)을 발신!
             function sendCamToViewer(viewerId) {
                 if (!peer || !viewerId) return;
                 function doCall(streamToSend) {
@@ -1478,7 +1494,6 @@
                 dataConn = conn;
                 dataConn.on('open', function () {
                     sendPetsSync();
-                    // 외출폰이면 집폰에게 영상 전송을 요청!
                     if (currentDeviceRole === 'away' && peer && peer.id) {
                         try {
                             dataConn.send({
@@ -1571,7 +1586,6 @@
                 });
                 peer.on('call', function (call) {
                     currentCall = call;
-                    // 영상은 별도 채널(SEND_CAM_TO_ME)로 전송하므로, 외출폰의 음성 통화에는 빈 응답만 해서 트랙 충돌 방지
                     call.answer();
                     function playIncomingAudio(stream) {
                         if (stream && stream.getAudioTracks && stream.getAudioTracks().length > 0) {
@@ -1592,7 +1606,126 @@
                         });
                     }
                 });
+                peer.on('error', function () {
+                    showNotice('연결 중 오류가 발생했습니다. 다시 시도해 주세요.');
+                    stopIntercom();
+                });
             }
+
+            function startCallerMode(withMic) {
+                var targetId = targetPeerCode.value.replace(/\s+/g, '').toUpperCase();
+                if (!targetId) {
+                    showNotice('집폰에 표시된 코드를 입력해 주세요. (예: PET123)');
+                    return;
+                }
+                if (typeof window.Peer === 'undefined') {
+                    showNotice('실시간 연결 라이브러리(PeerJS)를 불러오지 못했습니다.');
+                    return;
+                }
+                stopIntercom();
+                setDeviceRoleUI('away');
+                intercomBadge.className = 'badge warn';
+                intercomBadge.innerHTML = '집폰 연결 중...';
+
+                function connectPeer(audioStream) {
+                    intercomStream = audioStream || null;
+                    peer = new Peer(PEER_CONFIG);
+                    intercomTimeout = setTimeout(function () {
+                        if (intercomBadge.innerHTML === '집폰 연결 중...') {
+                            showNotice('집폰과 연결 시간이 초과되었습니다. 코드와 네트워크를 확인해 주세요.');
+                            stopIntercom();
+                        }
+                    }, 10000);
+                    peer.on('open', function () {
+                        clearIntercomTimeout();
+                        var conn = peer.connect(targetId);
+                        if (conn) bindDataConnection(conn);
+                        if (audioStream) {
+                            peer.call(targetId, audioStream);
+                        }
+                        if (callerControlGroup) {
+                            callerControlGroup.style.display = 'flex';
+                        }
+                        if (btnToggleCallerMic) {
+                            btnToggleCallerMic.innerHTML = audioStream ? '🎙️ 내 마이크 끄기' : '🔇 내 마이크 켜기';
+                        }
+                        if (btnCallCamOnly) {
+                            btnCallCamOnly.innerHTML = withMic ? '📹 캠만 보기' : '연결됨';
+                            btnCallCamOnly.disabled = !withMic;
+                        }
+                        btnCallReceiver.innerHTML = withMic ? '말하기 중' : '🎙️ 말하기 켜기';
+                        btnCallReceiver.disabled = withMic;
+                        intercomBadge.className = 'badge warn';
+                        intercomBadge.innerHTML = '영상 요청 중...';
+                        showNotice('📱 ' + targetId + ' 집폰에 연결되었습니다!');
+                    });
+                    peer.on('call', function (incomingCall) {
+                        currentCall = incomingCall;
+                        incomingCall.answer();
+                        incomingCall.on('stream', function (remoteStream) {
+                            showRemoteStream(remoteStream);
+                        });
+                        if (incomingCall.peerConnection) {
+                            incomingCall.peerConnection.addEventListener('track', function (ev) {
+                                if (ev.streams && ev.streams[0]) {
+                                    showRemoteStream(ev.streams[0]);
+                                }
+                            });
+                        }
+                    });
+                    peer.on('error', function () {
+                        showNotice('집폰 코드를 찾을 수 없거나 연결에 실패했습니다.');
+                        stopIntercom();
+                    });
+                }
+
+                if (withMic) {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        showNotice('이 브라우저는 마이크 기능을 지원하지 않습니다. [캠만 보기]를 이용해 주세요.');
+                        connectPeer(null);
+                        return;
+                    }
+                    navigator.mediaDevices.getUserMedia({ audio: true })
+                        .then(function (stream) {
+                            connectPeer(stream);
+                        })
+                        .catch(function () {
+                            showNotice('마이크 권한이 거부되어 [캠만 보기]로 연결합니다.');
+                            connectPeer(null);
+                        });
+                } else {
+                    connectPeer(null);
+                }
+            }
+
+            if (btnQuickHomeRole) {
+                btnQuickHomeRole.addEventListener('click', function () {
+                    unlockAudioForAutoPlay();
+                    switchTab('home');
+                    startReceiverMode();
+                });
+            }
+            if (btnQuickAwayRole) {
+                btnQuickAwayRole.addEventListener('click', function () {
+                    setDeviceRoleUI('away');
+                    goToSection('sound', soundCard);
+                    setTimeout(function () {
+                        if (targetPeerCode) targetPeerCode.focus();
+                    }, 120);
+                });
+            }
+
+            if (btnStartReceiver) btnStartReceiver.addEventListener('click', startReceiverMode);
+            if (btnCallCamOnly) btnCallCamOnly.addEventListener('click', function () { startCallerMode(false); });
+            if (btnCallReceiver) btnCallReceiver.addEventListener('click', function () { startCallerMode(true); });
+            if (btnStopIntercom) btnStopIntercom.addEventListener('click', function () {
+                stopIntercom();
+                showNotice('홈캠 모드를 종료했습니다.');
+            });
+            if (btnStopCaller) btnStopCaller.addEventListener('click', function () {
+                stopIntercom();
+                showNotice('외출폰 연결을 종료했습니다.');
+            });
 
             if (btnToggleCallerMic) {
                 btnToggleCallerMic.addEventListener('click', function () {
@@ -1608,7 +1741,6 @@
                             return;
                         }
                     }
-                    // 캠만 보기로 연결된 상태에서 마이크를 처음 켤 때
                     var targetId = targetPeerCode.value.replace(/\s+/g, '').toUpperCase();
                     if (!targetId || !peer) {
                         showNotice('먼저 집폰에 연결해 주세요.');
@@ -1650,6 +1782,583 @@
                     }
                 });
             }
+
+            function startPetCam() {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showNotice('이 브라우저는 카메라 기능을 지원하지 않습니다.');
+                    return;
+                }
+                stopPetCam();
+                petCamCard.style.display = 'block';
+                petCamBadge.className = 'badge warn';
+                petCamBadge.innerHTML = '카메라 켜는 중...';
+                navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: currentFacingMode },
+                    audio: false
+                })
+                    .then(function (stream) {
+                        camStream = stream;
+                        localCamVideo.srcObject = stream;
+                        try { localCamVideo.play(); } catch (e) {}
+                        isCamActive = true;
+                        petCamBadge.className = 'badge ok';
+                        petCamBadge.innerHTML = '펫캠 실행 중';
+                        btnToggleCam.innerHTML = '카메라 끄기';
+                    })
+                    .catch(function () {
+                        petCamBadge.className = 'badge alert';
+                        petCamBadge.innerHTML = '권한 필요';
+                        btnToggleCam.innerHTML = '카메라 켜기';
+                        isCamActive = false;
+                        showNotice('펫캠을 사용하려면 카메라 권한을 허용해 주세요.');
+                    });
+            }
+
+            function stopPetCam() {
+                if (camStream) {
+                    var tracks = camStream.getTracks();
+                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                    camStream = null;
+                }
+                if (localCamVideo) {
+                    localCamVideo.srcObject = null;
+                }
+                isCamActive = false;
+                if (petCamBadge) {
+                    petCamBadge.className = 'badge';
+                    petCamBadge.innerHTML = '꺼짐';
+                }
+                if (btnToggleCam) {
+                    btnToggleCam.innerHTML = '카메라 켜기';
+                }
+            }
+
+            function startMic() {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showNotice('이 브라우저는 실시간 마이크 감지를 지원하지 않습니다.');
+                    return;
+                }
+                stopMic();
+                var ctx = ensureAudioCtx();
+                if (!ctx) {
+                    showNotice('오디오 분석기를 시작할 수 없습니다.');
+                    return;
+                }
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(function (stream) {
+                        micStream = stream;
+                        isMicActive = true;
+                        if (btnToggleMic) btnToggleMic.innerHTML = '마이크 끄기';
+                        var source = ctx.createMediaStreamSource(stream);
+                        micAnalyser = ctx.createAnalyser();
+                        micAnalyser.fftSize = 256;
+                        source.connect(micAnalyser);
+                        micData = new Uint8Array(micAnalyser.frequencyBinCount);
+                        micTimer = setInterval(function () {
+                            if (!micAnalyser || !micData) return;
+                            micAnalyser.getByteTimeDomainData(micData);
+                            var sum = 0;
+                            for (var i = 0; i < micData.length; i++) {
+                                var v = (micData[i] - 128) / 128;
+                                sum += v * v;
+                            }
+                            var rms = Math.sqrt(sum / micData.length);
+                            var level = Math.min(100, Math.round(rms * 250));
+                            processSoundLevel(level, '실시간 마이크');
+                        }, 150);
+                        showNotice('실시간 소리 감지를 시작했습니다! 📡');
+                    })
+                    .catch(function () {
+                        isMicActive = false;
+                        if (btnToggleMic) btnToggleMic.innerHTML = '마이크 켜기';
+                        showNotice('소리 감지를 위해 마이크 권한을 허용해 주세요.');
+                    });
+            }
+
+            function stopMic() {
+                if (micTimer) { clearInterval(micTimer); micTimer = null; }
+                if (micStream) {
+                    var tracks = micStream.getTracks();
+                    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                    micStream = null;
+                }
+                isMicActive = false;
+                if (btnToggleMic) btnToggleMic.innerHTML = '마이크 켜기';
+                highSoundStartMs = 0;
+                soundFill.style.width = '0%';
+                holdBarFill.style.width = '0%';
+                soundLevelText.innerHTML = '0 / 100';
+            }
+
+            if (btnSwitchCam) {
+                btnSwitchCam.addEventListener('click', function () {
+                    currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+                    if (isCamActive) startPetCam();
+                });
+            }
+            if (btnToggleCam) {
+                btnToggleCam.addEventListener('click', function () {
+                    if (isCamActive) stopPetCam();
+                    else startPetCam();
+                });
+            }
+            if (btnToggleMic) {
+                btnToggleMic.addEventListener('click', function () {
+                    if (isMicActive) stopMic();
+                    else startMic();
+                });
+            }
+
+            function toggleWakeLock() {
+                if (navigator.wakeLock && navigator.wakeLock.request) {
+                    if (wakeLockObj) {
+                        wakeLockObj.release();
+                        wakeLockObj = null;
+                        btnWakeLock.className = 'wake-btn';
+                        btnWakeLock.innerHTML = '💡 화면 켜짐 유지';
+                        showNotice('화면 켜짐 유지를 해제했습니다.');
+                    } else {
+                        navigator.wakeLock.request('screen')
+                            .then(function (wl) {
+                                wakeLockObj = wl;
+                                btnWakeLock.className = 'wake-btn active';
+                                btnWakeLock.innerHTML = '✅ 화면 유지 중';
+                                showNotice('모니터링 중 화면이 자동으로 꺼지지 않도록 설정했습니다.');
+                            })
+                            .catch(function () {
+                                showNotice('설정 > 디스플레이 > 자동 잠금 > 안 함으로 설정해 주세요.');
+                            });
+                    }
+                } else {
+                    showNotice('설정 > 디스플레이 > 자동 잠금 > 안 함으로 설정해 주세요.');
+                }
+            }
+
+            function processSoundLevel(level, sourceLabel) {
+                var thresh = parseInt(soundThreshold.value, 10);
+                soundLevelText.innerHTML = level + ' / 100';
+                soundFill.style.width = level + '%';
+                soundFill.className = level >= thresh ? 'meter-fill danger' : 'meter-fill';
+
+                var nowMs = new Date().getTime();
+                if (level >= thresh) {
+                    if (highSoundStartMs === 0) highSoundStartMs = nowMs;
+                    var elapsedSec = (nowMs - highSoundStartMs) / 1000;
+                    var pct = Math.min(100, Math.round((elapsedSec / requiredDurationSec) * 100));
+                    holdBarFill.style.width = pct + '%';
+                    if (holdStatusText) {
+                        holdStatusText.innerHTML = '감지 유지 중 (' + elapsedSec.toFixed(1) + '초 / ' + requiredDurationSec + '초)';
+                    }
+                    if (elapsedSec >= requiredDurationSec && (nowMs - lastTriggerMs) > COOLDOWN_MS) {
+                        lastTriggerMs = nowMs;
+                        highSoundStartMs = 0;
+                        alertCount++;
+                        var d = new Date();
+                        lastDetectedTime = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+                        statLastTime.innerHTML = lastDetectedTime;
+                        statAlerts.innerHTML = alertCount + '회';
+                        if (chkAutoUseVoice && chkAutoUseVoice.checked && voiceItems.length > 0) {
+                            var picked = pickVoiceItem();
+                            if (picked) {
+                                try {
+                                    voicePlayer.src = picked.url;
+                                    voicePlayer.style.display = 'block';
+                                    voicePlayer.currentTime = 0;
+                                    voicePlayer.play();
+                                } catch (e) {}
+                                addLog(sourceLabel, requiredDurationSec + '초 이상 지속', '목소리: ' + picked.name);
+                            }
+                        } else {
+                            playCalmingSound(8);
+                            addLog(sourceLabel, requiredDurationSec + '초 이상 지속', getSoundLabel(selectedSoundType) + ' 재생');
+                        }
+                        showNotice('⚠️ ' + sourceLabel + ' 감지! 진정 사운드를 자동 재생합니다.');
+                    }
+                } else {
+                    highSoundStartMs = 0;
+                    holdBarFill.style.width = '0%';
+                    if (holdStatusText) holdStatusText.innerHTML = '대기 중';
+                }
+            }
+
+            function runSoundSimulation(durationSec, label) {
+                if (simTimer) clearInterval(simTimer);
+                var startMs = new Date().getTime();
+                var targetLevel = Math.min(100, parseInt(soundThreshold.value, 10) + 18);
+                simTimer = setInterval(function () {
+                    var elapsed = (new Date().getTime() - startMs) / 1000;
+                    if (elapsed >= durationSec) {
+                        clearInterval(simTimer);
+                        simTimer = null;
+                        processSoundLevel(10, label);
+                    } else {
+                        processSoundLevel(targetLevel, label);
+                    }
+                }, 150);
+            }
+
+            function pickVoiceItem() {
+                if (voiceItems.length === 0) return null;
+                if (voiceItems.length === 1) {
+                    lastVoiceIdx = 0;
+                    return voiceItems[0];
+                }
+                if (chkRandomVoice && chkRandomVoice.checked) {
+                    var idx = Math.floor(Math.random() * voiceItems.length);
+                    if (idx === lastVoiceIdx) idx = (idx + 1) % voiceItems.length;
+                    lastVoiceIdx = idx;
+                    return voiceItems[idx];
+                }
+                lastVoiceIdx = (lastVoiceIdx + 1) % voiceItems.length;
+                return voiceItems[lastVoiceIdx];
+            }
+
+            function renderVoiceList() {
+                voiceBadge.innerHTML = voiceItems.length + '개 등록됨';
+                voiceBadge.className = voiceItems.length > 0 ? 'badge ok' : 'badge';
+                if (voiceItems.length === 0) {
+                    voiceList.innerHTML = '';
+                    voicePlayer.style.display = 'none';
+                    return;
+                }
+                var html = '';
+                for (var i = 0; i < voiceItems.length; i++) {
+                    var v = voiceItems[i];
+                    html += '<li class="voice-item">' +
+                        '<span class="voice-item-name" title="' + v.name + '">🎵 ' + v.name + '</span>' +
+                        '<span class="voice-item-actions">' +
+                        '<button type="button" class="btn-v-play" data-idx="' + i + '">▶</button>' +
+                        '<button type="button" class="btn-v-del" data-idx="' + i + '">삭제</button>' +
+                        '</span>' +
+                        '</li>';
+                }
+                voiceList.innerHTML = html;
+
+                var playBtns = voiceList.getElementsByClassName('btn-v-play');
+                for (var p = 0; p < playBtns.length; p++) {
+                    playBtns[p].addEventListener('click', function () {
+                        var idx = parseInt(this.getAttribute('data-idx'), 10);
+                        var item = voiceItems[idx];
+                        if (!item) return;
+                        if (dataConn && dataConn.open && item.dataUrl) {
+                            try {
+                                dataConn.send({ type: 'PLAY_VOICE', name: item.name, dataUrl: item.dataUrl });
+                                showNotice('📡 집폰 스피커로 "' + item.name + '" 재생을 전송했어요!');
+                            } catch (e) {}
+                        }
+                        voicePlayer.src = item.url;
+                        voicePlayer.style.display = 'block';
+                        try { voicePlayer.play(); } catch (e) {}
+                    });
+                }
+
+                var delBtns = voiceList.getElementsByClassName('btn-v-del');
+                for (var d = 0; d < delBtns.length; d++) {
+                    delBtns[d].addEventListener('click', function () {
+                        var idx = parseInt(this.getAttribute('data-idx'), 10);
+                        var removed = voiceItems.splice(idx, 1)[0];
+                        if (removed && removed.url) {
+                            try { URL.revokeObjectURL(removed.url); } catch (e) {}
+                        }
+                        if (voiceItems.length === 0) chkAutoUseVoice.checked = false;
+                        renderVoiceList();
+                    });
+                }
+            }
+
+            voiceFileInput.addEventListener('change', function (e) {
+                var files = e.target.files;
+                if (!files || files.length === 0) return;
+                for (var i = 0; i < files.length; i++) {
+                    (function (file, idx) {
+                        var url = URL.createObjectURL(file);
+                        var reader = new FileReader();
+                        reader.onload = function (ev) {
+                            voiceItems.push({
+                                id: 'v_' + new Date().getTime() + '_' + idx,
+                                name: file.name,
+                                url: url,
+                                dataUrl: ev.target.result
+                            });
+                            chkAutoUseVoice.checked = true;
+                            renderVoiceList();
+                        };
+                        reader.readAsDataURL(file);
+                    })(files[i], i);
+                }
+                voiceFileInput.value = '';
+                showNotice('보호자 목소리 ' + files.length + '개를 추가하는 중입니다!');
+            });
+
+            function formatRecordTime(sec) {
+                var m = Math.floor(sec / 60);
+                var s = sec % 60;
+                return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+            }
+
+            function stopVoiceRecordingUI() {
+                if (recordInterval) {
+                    clearInterval(recordInterval);
+                    recordInterval = null;
+                }
+                recordSeconds = 0;
+                btnRecordVoice.innerHTML = '● 직접 녹음하기';
+                btnRecordVoice.style.background = '';
+                btnRecordVoice.style.color = '';
+                recordTimer.className = 'badge';
+                recordTimer.innerHTML = '00:00';
+            }
+
+            function toggleVoiceRecording() {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                    return;
+                }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.MediaRecorder === 'undefined') {
+                    showNotice('이 브라우저는 직접 녹음을 지원하지 않습니다. 아래 파일 선택으로 녹음본을 등록해 주세요.');
+                    return;
+                }
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(function (stream) {
+                        recordStream = stream;
+                        recordChunks = [];
+                        try {
+                            mediaRecorder = new MediaRecorder(stream);
+                        } catch (e) {
+                            showNotice('녹음 기능을 시작할 수 없습니다. 파일 선택을 이용해 주세요.');
+                            return;
+                        }
+                        mediaRecorder.ondataavailable = function (ev) {
+                            if (ev.data && ev.data.size > 0) recordChunks.push(ev.data);
+                        };
+                        mediaRecorder.onstop = function () {
+                            var blobType = (mediaRecorder && mediaRecorder.mimeType) ? mediaRecorder.mimeType : 'audio/webm';
+                            var blob = new Blob(recordChunks, { type: blobType });
+                            var url = URL.createObjectURL(blob);
+                            var label = '직접 녹음 #' + (voiceItems.length + 1);
+                            var reader = new FileReader();
+                            reader.onload = function (ev) {
+                                voiceItems.push({
+                                    id: 'rec_' + new Date().getTime(),
+                                    name: label,
+                                    url: url,
+                                    dataUrl: ev.target.result
+                                });
+                                chkAutoUseVoice.checked = true;
+                                renderVoiceList();
+                                showNotice(label + '이(가) 목록에 추가되었습니다! 🎙️');
+                            };
+                            reader.readAsDataURL(blob);
+
+                            if (recordStream) {
+                                var tracks = recordStream.getTracks();
+                                for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+                                recordStream = null;
+                            }
+                            stopVoiceRecordingUI();
+                        };
+                        mediaRecorder.start();
+                        recordSeconds = 0;
+                        btnRecordVoice.innerHTML = '■ 녹음 정지 및 저장';
+                        btnRecordVoice.style.background = '#FFB27A';
+                        btnRecordVoice.style.color = '#3A3238';
+                        recordTimer.className = 'badge alert';
+                        recordTimer.innerHTML = '00:00';
+                        recordInterval = setInterval(function () {
+                            recordSeconds++;
+                            recordTimer.innerHTML = formatRecordTime(recordSeconds);
+                        }, 1000);
+                        showNotice('녹음 중입니다. 다 말하면 [녹음 정지 및 저장]을 눌러 주세요.');
+                    })
+                    .catch(function () {
+                        showNotice('마이크 권한을 허용해 주세요.');
+                    });
+            }
+
+            if (btnRecordVoice) btnRecordVoice.addEventListener('click', toggleVoiceRecording);
+
+            function openPetModal(petToEdit) {
+                deleteConfirmBox.style.display = 'none';
+                if (petToEdit) {
+                    editingPetId = petToEdit.id;
+                    modalTitle.innerHTML = '✏️ 반려동물 정보 편집';
+                    modalDesc.innerHTML = '이름, 종류, 사진을 수정하거나 삭제할 수 있어요.';
+                    newPetName.value = petToEdit.name;
+                    newPetSpecies = petToEdit.species;
+                    btnConfirmAdd.innerHTML = '저장하기';
+                    btnModalPhoto.style.display = 'block';
+                    btnDeletePet.style.display = 'block';
+                } else {
+                    editingPetId = null;
+                    modalTitle.innerHTML = '🐾 새 반려동물 추가';
+                    modalDesc.innerHTML = '이름과 종류를 입력하면 상단 프로필에 바로 추가돼요.';
+                    newPetName.value = '';
+                    newPetSpecies = 'cat';
+                    btnConfirmAdd.innerHTML = '추가하기';
+                    btnModalPhoto.style.display = 'none';
+                    btnDeletePet.style.display = 'none';
+                }
+                var sBtns = newPetTypeGroup.getElementsByTagName('button');
+                for (var i = 0; i < sBtns.length; i++) {
+                    sBtns[i].className = sBtns[i].getAttribute('data-species') === newPetSpecies ? 'btn-pill active' : 'btn-pill';
+                }
+                addModal.style.display = 'block';
+            }
+
+            btnEmptyAdd.addEventListener('click', function () { openPetModal(null); });
+            btnEditPet.addEventListener('click', function () {
+                for (var i = 0; i < pets.length; i++) {
+                    if (pets[i].id === selectedProfileId) {
+                        openPetModal(pets[i]);
+                        return;
+                    }
+                }
+            });
+            btnModalPhoto.addEventListener('click', function () { petPhotoInput.click(); });
+            petAvatar.addEventListener('click', function () { petPhotoInput.click(); });
+            btnChangePhoto.addEventListener('click', function () { petPhotoInput.click(); });
+            petPhotoInput.addEventListener('change', function (e) {
+                var file = e.target.files && e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    var dataUrl = ev.target.result;
+                    if (selectedProfileId === 'all') {
+                        allPhotoData = dataUrl;
+                    } else {
+                        for (var i = 0; i < pets.length; i++) {
+                            if (pets[i].id === selectedProfileId) {
+                                pets[i].photo = dataUrl;
+                                break;
+                            }
+                        }
+                    }
+                    saveState();
+                    updateSummaryCard();
+                    showNotice('반려동물 사진이 저장되었습니다! 📸');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            var speciesBtns = newPetTypeGroup.getElementsByTagName('button');
+            for (var m = 0; m < speciesBtns.length; m++) {
+                speciesBtns[m].addEventListener('click', function () {
+                    newPetSpecies = this.getAttribute('data-species');
+                    for (var n = 0; n < speciesBtns.length; n++) speciesBtns[n].className = 'btn-pill';
+                    this.className = 'btn-pill active';
+                });
+            }
+
+            btnCancelAdd.addEventListener('click', function () { addModal.style.display = 'none'; });
+            btnConfirmAdd.addEventListener('click', function () {
+                var name = newPetName.value.replace(/^\s+|\s+$/g, '');
+                if (!name) {
+                    showNotice('반려동물 이름을 입력해 주세요.');
+                    return;
+                }
+                var descText = newPetSpecies === 'cat' ? '고양이 모드 · 추천: 부드러운 골골송' : '강아지 모드 · 추천: 편안한 백색소음';
+                if (editingPetId) {
+                    for (var i = 0; i < pets.length; i++) {
+                        if (pets[i].id === editingPetId) {
+                            pets[i].name = name;
+                            pets[i].species = newPetSpecies;
+                            pets[i].sound = newPetSpecies;
+                            pets[i].desc = descText;
+                            break;
+                        }
+                    }
+                    showNotice(name + ' 정보가 수정되었습니다! ✏️');
+                } else {
+                    var newId = 'pet_' + new Date().getTime();
+                    pets.push({
+                        id: newId,
+                        name: name,
+                        species: newPetSpecies,
+                        peace: 98,
+                        desc: descText,
+                        sound: newPetSpecies,
+                        photo: ''
+                    });
+                    selectedProfileId = newId;
+                    showNotice(name + ' 프로필이 추가되었습니다! 🐾');
+                }
+                saveState();
+                addModal.style.display = 'none';
+                renderProfiles();
+            });
+
+            btnDeletePet.addEventListener('click', function () { deleteConfirmBox.style.display = 'block'; });
+            btnCancelDelete.addEventListener('click', function () { deleteConfirmBox.style.display = 'none'; });
+            btnConfirmDelete.addEventListener('click', function () {
+                if (!editingPetId) return;
+                for (var i = 0; i < pets.length; i++) {
+                    if (pets[i].id === editingPetId) {
+                        pets.splice(i, 1);
+                        break;
+                    }
+                }
+                selectedProfileId = pets.length >= 2 ? 'all' : (pets.length === 1 ? pets[0].id : null);
+                saveState();
+                deleteConfirmBox.style.display = 'none';
+                addModal.style.display = 'none';
+                renderProfiles();
+                showNotice('반려동물 프로필이 삭제되었습니다.');
+            });
+
+            tabHome.addEventListener('click', function () { switchTab('home'); });
+            tabMonitor.addEventListener('click', function () { switchTab('monitor'); });
+            tabSound.addEventListener('click', function () { switchTab('sound'); });
+
+            quickMonitor.addEventListener('click', function () { goToSection('monitor', monitorCard); });
+            quickSound.addEventListener('click', function () { goToSection('sound', soundCard); });
+            quickLog.addEventListener('click', function () { goToSection('monitor', logCard); });
+
+            btnWakeLock.addEventListener('click', toggleWakeLock);
+
+            btnToggleMonitor.addEventListener('click', function () {
+                if (currentDeviceRole === 'away') {
+                    goToSection('sound', soundCard);
+                    return;
+                }
+                ensureAudioCtx();
+                if (!isMonitoring) {
+                    isMonitoring = true;
+                    btnToggleMonitor.innerHTML = '모니터링 정지하기';
+                    btnToggleMonitor.className = 'btn-main running';
+                    homeStatusBadge.className = 'badge ok';
+                    homeStatusBadge.innerHTML = '모니터링 중';
+                    startPetCam();
+                    startMic();
+                    if (!peer) startReceiverMode();
+                } else {
+                    isMonitoring = false;
+                    btnToggleMonitor.innerHTML = '모니터링 시작하기';
+                    btnToggleMonitor.className = 'btn-main';
+                    homeStatusBadge.className = 'badge ok';
+                    homeStatusBadge.innerHTML = '평온해요';
+                    stopPetCam();
+                    petCamCard.style.display = 'none';
+                    stopMic();
+                }
+            });
+
+            soundThreshold.addEventListener('input', function () {
+                soundThreshText.innerHTML = soundThreshold.value;
+                soundThreshLine.style.left = soundThreshold.value + '%';
+            });
+
+            var durBtns = durationGroup.getElementsByTagName('button');
+            for (var i = 0; i < durBtns.length; i++) {
+                durBtns[i].addEventListener('click', function () {
+                    requiredDurationSec = parseInt(this.getAttribute('data-sec'), 10);
+                    filterBadge.innerHTML = requiredDurationSec + '초 이상';
+                    for (var j = 0; j < durBtns.length; j++) durBtns[j].className = 'btn-pill';
+                    this.className = 'btn-pill active';
+                });
+            }
+
+            btnTestShort.addEventListener('click', function () { runSoundSimulation(1.0, '짧은 장난 소리'); });
+            btnTestLong.addEventListener('click', function () { runSoundSimulation(3.5, '지속 울음/다툼'); });
 
             var sndBtns = soundTypeGroup.getElementsByTagName('button');
             for (var k = 0; k < sndBtns.length; k++) {
@@ -1867,9 +2576,7 @@
                         allPhotoData: allPhotoData
                     }));
                 } catch (e) {}
-                if (!skipSync) {
-                    sendPetsSync();
-                }
+                if (!skipSync) sendPetsSync();
             }
 
             function renderProfiles() {
@@ -1890,9 +2597,7 @@
                     chips[j].addEventListener('click', function () {
                         var id = this.getAttribute('data-id');
                         if (id === 'add') {
-                            editingPetId = null;
-                            newPetName.value = '';
-                            addModal.style.display = 'block';
+                            openPetModal(null);
                             return;
                         }
                         selectedProfileId = id;
